@@ -1,0 +1,11 @@
+.env
+backups/
+node_modules/
+target/
+.next/
+.idea/
+*.tsbuildinfo
+next-env.d.ts
+web/uploads/
+api/uploads/
+api/target/
