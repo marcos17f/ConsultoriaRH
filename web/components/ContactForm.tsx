@@ -3,8 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { track } from "@/lib/analytics";
 import { leadSchema, type LeadForm } from "@/lib/schemas";
@@ -30,8 +29,6 @@ function Field({ label, error, children, id }: { label: string; error?: string; 
 }
 
 export function ContactForm({ services, whatsappHref, defaultServiceId }: Props) {
-  const params = useSearchParams();
-  const fromQuery = services.find((s) => s.slug === params.get("servico"))?.id;
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -39,11 +36,19 @@ export function ContactForm({ services, whatsappHref, defaultServiceId }: Props)
     register,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LeadForm>({
     resolver: zodResolver(leadSchema),
-    defaultValues: { consent: false, serviceId: defaultServiceId ?? fromQuery ?? "" },
+    defaultValues: { consent: false, serviceId: defaultServiceId ?? "" },
   });
+
+  // ?servico=<slug> pré-seleciona o serviço; lido no cliente para a página continuar estática.
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("servico");
+    const id = services.find((s) => s.slug === slug)?.id;
+    if (id) setValue("serviceId", id);
+  }, [services, setValue]);
 
   const invalid = (name: keyof LeadForm) => ({
     "aria-invalid": errors[name] ? (true as const) : undefined,

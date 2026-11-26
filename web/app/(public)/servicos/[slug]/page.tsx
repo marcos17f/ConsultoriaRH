@@ -2,8 +2,7 @@ import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { ContactForm } from "@/components/ContactForm";
+import { DeferredContactForm } from "@/components/DeferredContactForm";
 import { Markdown } from "@/components/Markdown";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { TrackView } from "@/components/TrackingClient";
@@ -90,9 +89,7 @@ export default async function ServicePage({ params }: Params) {
         <aside className="lg:col-span-2" aria-labelledby="form-titulo">
           <div className="rounded-card border border-line bg-white p-6 shadow-sm lg:sticky lg:top-24">
             <h2 id="form-titulo" className="mb-4 text-xl font-bold">Solicitar contato</h2>
-            <Suspense>
-              <ContactForm services={services} whatsappHref={wa} defaultServiceId={service.id} />
-            </Suspense>
+            <DeferredContactForm services={services} whatsappHref={wa} defaultServiceId={service.id} />
           </div>
         </aside>
       </div>

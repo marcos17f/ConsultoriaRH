@@ -82,7 +82,8 @@ public class AuthController {
     }
 
     private ResponseCookie cookie(String value, Duration maxAge) {
+        // path "/": o proxy do Next precisa enxergar o cookie em /admin
         return ResponseCookie.from(COOKIE, value).httpOnly(true).secure(props.cookieSecure())
-                .sameSite("Lax").path("/") // "/" para o proxy do Next enxergar a sessão em /admin.maxAge(maxAge).build();
+                .sameSite("Lax").path("/").maxAge(maxAge).build();
     }
 }

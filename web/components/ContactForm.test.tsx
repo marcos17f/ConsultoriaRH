@@ -3,8 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ContactForm } from "./ContactForm";
 
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
-
 const services = [{ id: "1", slug: "rh", title: "Consultoria de RH" }];
 
 afterEach(() => {

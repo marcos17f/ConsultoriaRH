@@ -1,7 +1,6 @@
 import { ArrowRight, Compass, HeartHandshake, LineChart, ListChecks, MessagesSquare, ShieldCheck, Target } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
-import { ContactForm } from "@/components/ContactForm";
+import { DeferredContactForm } from "@/components/DeferredContactForm";
 import { ServiceCard } from "@/components/ServiceCard";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { getServices, getSettings, getTestimonials } from "@/lib/api";
@@ -127,9 +126,7 @@ export default async function Home() {
             <p className="mt-3 text-muted">Conte o que você precisa e retornamos rapidinho.</p>
           </div>
           <div className="md:col-span-3">
-            <Suspense>
-              <ContactForm services={services} whatsappHref={wa} />
-            </Suspense>
+            <DeferredContactForm services={services} whatsappHref={wa} />
           </div>
         </div>
       </section>

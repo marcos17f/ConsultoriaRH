@@ -1,6 +1,5 @@
 import { Mail, Phone } from "lucide-react";
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { ContactForm } from "@/components/ContactForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { getServices, getSettings } from "@/lib/api";
@@ -28,9 +27,7 @@ export default async function ContactPage() {
         {wa && <WhatsAppLink href={wa} className="btn btn-accent mt-8">Chamar no WhatsApp</WhatsAppLink>}
       </div>
       <div className="md:col-span-3">
-        <Suspense>
-          <ContactForm services={services} whatsappHref={wa} />
-        </Suspense>
+        <ContactForm services={services} whatsappHref={wa} />
       </div>
     </div>
   );

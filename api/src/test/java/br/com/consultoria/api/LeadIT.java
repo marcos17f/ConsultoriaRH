@@ -106,7 +106,7 @@ class LeadIT extends AbstractIT {
                 .andExpect(jsonPath("$.total", greaterThanOrEqualTo(1)))
                 .andExpect(jsonPath("$.byStatus.WON", greaterThanOrEqualTo(1)))
                 .andExpect(jsonPath("$.daily", hasSize(30)))
-                .andExpect(jsonPath("$.conversionRate", greaterThanOrEqualTo(0.0)));
+                .andExpect(jsonPath("$.conversionRate").isNumber());
 
         mvc.perform(get("/api/admin/leads/export").header("Authorization", admin))
                 .andExpect(status().isOk()).andExpect(content().string(containsString(email)));

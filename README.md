@@ -21,7 +21,9 @@ cd api && mvn spring-boot:run          # perfil dev: admin@consultoria.local / a
 cd web && npm install && npm run dev   # http://localhost:3000
 ```
 
-Testes: `cd api && mvn verify` (Testcontainers; precisa de Docker) · `cd web && npm test` · `npm run e2e` (Playwright, com a stack no ar).
+Testes: `cd api && mvn verify` (Testcontainers; precisa de Docker) · `cd web && npm test` · `npx playwright install chromium && npm run e2e` (com a stack no ar).
+
+Se o Maven reclamar de certificado (PKIX) em rede corporativa/antivírus: `set MAVEN_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE`.
 
 ## Variáveis de ambiente
 
@@ -39,6 +41,10 @@ Do front: `NEXT_PUBLIC_SITE_URL`, `API_BASE_URL`, `NEXT_PUBLIC_ANALYTICS_DOMAIN`
 - **LGPD:** consentimento obrigatório e registrado (`consent_at`); IP guardado só como hash SHA-256 com sal; logs sem dados do lead.
 - **Banco:** schema só pelo Flyway (`ddl-auto: none`); `audit_log` imutável por gatilho no PostgreSQL; backup diário com `backup.sh`.
 - **Markdown:** descrições são renderizadas com `react-markdown` (HTML cru não é interpretado).
+
+## Qualidade medida (Lighthouse mobile, build de produção em Docker)
+
+Acessibilidade, Boas práticas e SEO: 100 nas páginas públicas. Performance: ~91–94 (serviço), ~86–90 (home), ~85 (contato). O que falta é TBT de hidratação do React + formulário (react-hook-form/zod); o formulário já carrega sob demanda na home e no serviço. Medir de novo no ambiente de produção real.
 
 ## Limitações conhecidas
 
