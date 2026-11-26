@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/* Paleta e tipografia ficam aqui: trocar a cor da marca é editar estas variáveis. */
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #effaf8;
+  --color-brand-100: #d3f0ec;
+  --color-brand-200: #a8e0d9;
+  --color-brand-500: #1a9a8e;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #0c5f59;
+  --color-brand-900: #0a3a37;
+
+  --color-accent-400: #f0b36a;
+  --color-accent-500: #e8a15a;
+  --color-accent-600: #c98238;
+
+  --color-ink: #14201f;
+  --color-muted: #55645f;
+  --color-surface: #f6f9f8;
+  --color-line: #dfe8e5;
+
+  --radius-card: 1.25rem;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent-500);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1.25rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  transition: background-color 180ms, transform 180ms, box-shadow 180ms, color 180ms;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn-primary {
+  background: var(--color-brand-600);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--color-brand-700);
+}
+.btn-accent {
+  background: var(--color-accent-500);
+  color: var(--color-ink);
+}
+.btn-accent:hover {
+  background: var(--color-accent-400);
+}
+.btn-outline {
+  border: 1.5px solid var(--color-brand-600);
+  color: var(--color-brand-700);
+  background: #fff;
+}
+.btn-outline:hover {
+  background: var(--color-brand-50);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1.5px solid var(--color-line);
+  background: #fff;
+  padding: 0.65rem 0.9rem;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.field:hover {
+  border-color: var(--color-brand-200);
+}
+.field[aria-invalid="true"] {
+  border-color: #b42318;
+}

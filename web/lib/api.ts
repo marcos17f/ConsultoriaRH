@@ -1,0 +1,34 @@
+import { type Service, type Settings, type Testimonial, SETTING_KEYS } from "./types";
+
+// Leitura pública no servidor (ISR de 60 s). Se a API estiver fora do ar, devolve fallback
+// seguro em vez de quebrar o build; a página se atualiza sozinha quando a API voltar.
+const base = process.env.API_BASE_URL ?? "http://localhost:8080";
+
+async function get<T>(path: string): Promise<T | null> {
+  try {
+    const res = await fetch(base + path, { next: { revalidate: 60 } });
+    return res.ok ? ((await res.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getServices(): Promise<Service[]> {
+  return (await get<Service[]>("/api/public/services")) ?? [];
+}
+
+export function getService(slug: string): Promise<Service | null> {
+  return get<Service>(`/api/public/services/${encodeURIComponent(slug)}`);
+}
+
+export async function getTestimonials(): Promise<Testimonial[]> {
+  return (await get<Testimonial[]>("/api/public/testimonials")) ?? [];
+}
+
+export async function getSettings(): Promise<Settings> {
+  const data = (await get<Partial<Settings>>("/api/public/settings")) ?? {};
+  const out = {} as Settings;
+  for (const k of SETTING_KEYS) out[k] = data[k] ?? "";
+  if (!out.brand_name) out.brand_name = "Consultoria";
+  return out;
+}
