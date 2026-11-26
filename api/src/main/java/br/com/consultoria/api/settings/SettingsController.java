@@ -1,0 +1,25 @@
+package br.com.consultoria.api.settings;
+
+import java.util.Map;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+public class SettingsController {
+    private final SettingsService service;
+
+    public SettingsController(SettingsService service) {
+        this.service = service;
+    }
+
+    @GetMapping({"/api/public/settings", "/api/admin/settings"})
+    Map<String, String> get() {
+        return service.all();
+    }
+
+    @PutMapping("/api/admin/settings")
+    @PreAuthorize("hasRole('ADMIN')")
+    Map<String, String> put(@RequestBody Map<String, String> values) {
+        return service.update(values);
+    }
+}

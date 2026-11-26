@@ -1,0 +1,15 @@
+# Perfil dev: valores de conveniência (nunca usar em produção).
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui
+
+app:
+  jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+  admin-email: ${ADMIN_EMAIL:admin@consultoria.local}
+  admin-password: ${ADMIN_PASSWORD:admin12345}
+  ip-hash-salt: ${IP_HASH_SALT:dev-salt}
+  lead-notify-to: ${LEAD_NOTIFY_TO:juan@consultoria.local}
+  cookie-secure: ${COOKIE_SECURE:false}
