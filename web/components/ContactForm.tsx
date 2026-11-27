@@ -27,11 +27,18 @@ function Field({ label, error, children, id }: { label: string; error?: string; 
   );
 }
 
-// zod + resolver só são baixados na primeira validação (envio), mantendo o JS inicial da página menor.
-const lazyResolver: Resolver<LeadForm> = async (values, context, options) => {
-  const [{ zodResolver }, { leadSchema }] = await Promise.all([import("@hookform/resolvers/zod"), import("@/lib/schemas")]);
-  return zodResolver(leadSchema)(values, context, options);
-};
+// zod + resolver ficam fora do JS inicial: baixados no primeiro foco/validação e memoizados.
+let resolverLoad: Promise<Resolver<LeadForm>> | null = null;
+function loadResolver() {
+  resolverLoad ??= Promise.all([import("@hookform/resolvers/zod"), import("@/lib/schemas")])
+    .then(([{ zodResolver }, { leadSchema }]) => zodResolver(leadSchema) as Resolver<LeadForm>)
+    .catch((e) => {
+      resolverLoad = null; // permite nova tentativa se o chunk falhar
+      throw e;
+    });
+  return resolverLoad;
+}
+const lazyResolver: Resolver<LeadForm> = async (values, context, options) => (await loadResolver())(values, context, options);
 
 export function ContactForm({ services, whatsappHref, defaultServiceId }: Props) {
   const [done, setDone] = useState(false);
@@ -108,7 +115,12 @@ export function ContactForm({ services, whatsappHref, defaultServiceId }: Props)
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4 sm:grid-cols-2">
+    <form
+      onSubmit={(e) => {
+        void handleSubmit(onSubmit)(e).catch(() => setServerError("Não foi possível enviar agora. Verifique a conexão e tente novamente."));
+      }}
+      onFocus={() => void loadResolver().catch(() => {})}
+      noValidate className="grid gap-4 sm:grid-cols-2">
       <Field id="name" label="Nome *" error={errors.name?.message}>
         <input id="name" autoComplete="name" className="field" {...invalid("name")} {...register("name")} />
       </Field>
