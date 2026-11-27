@@ -1,12 +1,11 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { track } from "@/lib/analytics";
-import { leadSchema, type LeadForm } from "@/lib/schemas";
+import type { LeadForm } from "@/lib/schemas";
 import type { ApiErrorBody } from "@/lib/types";
 import { readTracking } from "./TrackingClient";
 import { WhatsAppLink } from "./WhatsAppLink";
@@ -28,6 +27,12 @@ function Field({ label, error, children, id }: { label: string; error?: string; 
   );
 }
 
+// zod + resolver só são baixados na primeira validação (envio), mantendo o JS inicial da página menor.
+const lazyResolver: Resolver<LeadForm> = async (values, context, options) => {
+  const [{ zodResolver }, { leadSchema }] = await Promise.all([import("@hookform/resolvers/zod"), import("@/lib/schemas")]);
+  return zodResolver(leadSchema)(values, context, options);
+};
+
 export function ContactForm({ services, whatsappHref, defaultServiceId }: Props) {
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -39,7 +44,7 @@ export function ContactForm({ services, whatsappHref, defaultServiceId }: Props)
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<LeadForm>({
-    resolver: zodResolver(leadSchema),
+    resolver: lazyResolver,
     defaultValues: { consent: false, serviceId: defaultServiceId ?? "" },
   });
 
