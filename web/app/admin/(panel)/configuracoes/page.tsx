@@ -11,7 +11,7 @@ import type { SettingKey, Settings } from "@/lib/types";
 
 type Field = { key: SettingKey; label: string; long?: boolean };
 const GROUPS: { title: string; fields: Field[] }[] = [
-  { title: "Marca", fields: [{ key: "brand_name", label: "Nome da marca" }, { key: "tagline", label: "Frase de efeito" }] },
+  { title: "Marca", fields: [{ key: "brand_name", label: "Nome da marca" }, { key: "owner_name", label: "Nome do responsável" }, { key: "tagline", label: "Frase de efeito" }] },
   {
     title: "Contatos",
     fields: [

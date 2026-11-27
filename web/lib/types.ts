@@ -32,6 +32,7 @@ export type ServiceInput = Pick<
 
 export const SETTING_KEYS = [
   "brand_name",
+  "owner_name",
   "tagline",
   "whatsapp_number",
   "whatsapp_default_message",

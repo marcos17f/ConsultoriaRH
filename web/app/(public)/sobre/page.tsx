@@ -15,6 +15,7 @@ export default async function AboutPage() {
         <h2 id="historia" className="mb-3 text-2xl font-bold">Nossa história</h2>
         <Markdown>{s.about_history}</Markdown>
       </section>
+      {s.owner_name && <p className="mt-8 font-semibold">Responsável: {s.owner_name}</p>}
       <section className="mt-10" aria-labelledby="valores">
         <h2 id="valores" className="mb-3 text-2xl font-bold">Nossos valores</h2>
         <Markdown>{s.about_values}</Markdown>

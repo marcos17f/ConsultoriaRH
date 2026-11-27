@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class SettingsService {
     /** Chaves conhecidas; todas são conteúdo público do site. */
-    static final Set<String> KEYS = Set.of("brand_name", "tagline", "whatsapp_number", "whatsapp_default_message",
+    static final Set<String> KEYS = Set.of("brand_name", "owner_name", "tagline", "whatsapp_number", "whatsapp_default_message",
             "contact_email", "phone", "instagram", "linkedin", "home_hero_title", "home_hero_subtitle",
             "home_about_text", "about_history", "about_values", "privacy_policy", "default_seo_title",
             "default_seo_description", "og_image_url");
