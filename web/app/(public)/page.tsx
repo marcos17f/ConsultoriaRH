@@ -21,6 +21,9 @@ const DIFFERENTIALS = [
   { icon: MessagesSquare, title: "Linguagem simples", text: "Orientações práticas, sem jargão e sem enrolação." },
 ];
 
+// Coloque o arquivo em web/public/video/ e defina NEXT_PUBLIC_HERO_VIDEO=/video/hero.mp4 (sem a variável, o hero fica só com o fundo marinho).
+const HERO_VIDEO = process.env.NEXT_PUBLIC_HERO_VIDEO;
+
 const START = [
   { icon: Compass, title: "Entender e diagnosticar", text: "Mapeamos a sua realidade e onde estão os gargalos.", href: "/servicos" },
   { icon: Target, title: "Planejar e executar", text: "Plano sob medida, colocado em prática junto com o seu time.", href: "/servicos" },
@@ -37,6 +40,14 @@ export default async function Home() {
   return (
     <>
       <section className="relative overflow-hidden bg-brand-600 text-white">
+        {HERO_VIDEO && (
+          <>
+            <video aria-hidden="true" autoPlay muted loop playsInline preload="metadata" className="absolute inset-0 size-full object-cover motion-reduce:hidden">
+              <source src={HERO_VIDEO} type="video/mp4" />
+            </video>
+            <div aria-hidden="true" className="absolute inset-0 bg-brand-600/80" />
+          </>
+        )}
         <div aria-hidden="true" className="absolute -right-32 -top-32 size-[28rem] rounded-full bg-brand-500 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-40 left-1/3 size-96 rounded-full bg-cyan/15 blur-3xl" />
         <div className="container-page relative pb-40 pt-20 md:pb-48 md:pt-32">
