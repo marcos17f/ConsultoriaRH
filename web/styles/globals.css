@@ -4,24 +4,26 @@
 @theme {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-50: #effaf8;
-  --color-brand-100: #d3f0ec;
-  --color-brand-200: #a8e0d9;
-  --color-brand-500: #1a9a8e;
-  --color-brand-600: #0f766e;
-  --color-brand-700: #0c5f59;
-  --color-brand-900: #0a3a37;
+  --color-brand-50: #f3f2fb;
+  --color-brand-100: #dcd9f2;
+  --color-brand-200: #b9b5e0;
+  --color-brand-500: #17106b;
+  --color-brand-600: #0a0046;
+  --color-brand-700: #0a0046;
+  --color-brand-900: #0a0046;
 
-  --color-accent-400: #f0b36a;
-  --color-accent-500: #e8a15a;
-  --color-accent-600: #8f5412;
+  --color-accent-400: #a6ff3d;
+  --color-accent-500: #89fc00;
+  --color-accent-600: #3f6b00;
+  --color-cyan: #4bdcd1;
+  --color-grafite: #1e1e24;
 
-  --color-ink: #14201f;
-  --color-muted: #55645f;
-  --color-surface: #f6f9f8;
-  --color-line: #dfe8e5;
+  --color-ink: #1e1e24;
+  --color-muted: #4a4a55;
+  --color-surface: #eeeeee;
+  --color-line: #dddde3;
 
-  --radius-card: 1.25rem;
+  --radius-card: 1.5rem;
 }
 
 html {
@@ -80,7 +82,7 @@ body {
 }
 .btn-accent {
   background: var(--color-accent-500);
-  color: var(--color-ink);
+  color: var(--color-brand-600);
 }
 .btn-accent:hover {
   background: var(--color-accent-400);
@@ -92,6 +94,13 @@ body {
 }
 .btn-outline:hover {
   background: var(--color-brand-50);
+}
+.btn-ghost {
+  border: 1.5px solid rgb(255 255 255 / 0.45);
+  color: #fff;
+}
+.btn-ghost:hover {
+  background: rgb(255 255 255 / 0.1);
 }
 .btn:disabled {
   opacity: 0.6;
@@ -112,4 +121,21 @@ body {
 }
 .field[aria-invalid="true"] {
   border-color: #b42318;
+}
+
+/* Faixa de tags rolando; duplicada no markup, por isso -50% fecha o loop. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
 }

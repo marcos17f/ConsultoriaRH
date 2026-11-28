@@ -9,7 +9,7 @@ export function ServiceCard({ service: s }: { service: Service }) {
       href={`/servicos/${s.slug}`}
       className="group flex h-full flex-col rounded-card border border-line bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-xl"
     >
-      <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition-colors duration-200 group-hover:bg-brand-600 group-hover:text-white">
+      <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition-colors duration-200 group-hover:bg-accent-500 group-hover:text-brand-600">
         <ServiceIcon name={s.icon} className="size-6" />
       </span>
       <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-accent-600">{AREA_LABEL[s.area]}</p>
