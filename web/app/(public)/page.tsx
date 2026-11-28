@@ -21,8 +21,8 @@ const DIFFERENTIALS = [
   { icon: MessagesSquare, title: "Linguagem simples", text: "Orientações práticas, sem jargão e sem enrolação." },
 ];
 
-// Coloque o arquivo em web/public/video/ e defina NEXT_PUBLIC_HERO_VIDEO=/video/hero.mp4 (sem a variável, o hero fica só com o fundo marinho).
-const HERO_VIDEO = process.env.NEXT_PUBLIC_HERO_VIDEO;
+// Arquivo em web/public/video/hero.mp4. NEXT_PUBLIC_HERO_VIDEO troca o caminho; defina vazio para desligar o vídeo (hero só com o fundo marinho).
+const HERO_VIDEO = process.env.NEXT_PUBLIC_HERO_VIDEO ?? "/video/hero.mp4";
 
 const START = [
   { icon: Compass, title: "Entender e diagnosticar", text: "Mapeamos a sua realidade e onde estão os gargalos.", href: "/servicos" },
