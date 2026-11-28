@@ -1,0 +1,59 @@
+# Blueprint do Render: sobe a API (Spring Boot, via api/Dockerfile) + PostgreSQL.
+# Uso: no Render, New → Blueprint → escolha este repositório e informe o caminho
+# "configuracoes/render.yaml". Variáveis com sync:false são preenchidas no painel (veja README.md).
+databases:
+  - name: consultoria-db
+    plan: free            # shortcut: o plano free do Render apaga o banco após ~30 dias; use "basic-256mb" em produção real
+    databaseName: consultoria
+    user: consultoria
+
+services:
+  - type: web
+    name: consultoria-api
+    runtime: docker
+    dockerContext: ./api
+    dockerfilePath: ./api/Dockerfile
+    plan: free            # shortcut: free "dorme" sem tráfego e perde ./uploads a cada deploy; use plano pago com disco para produção real
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: FORWARD_HEADERS
+        value: framework
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: UPLOAD_DIR
+        value: /app/uploads
+      - key: DB_USER
+        fromDatabase: { name: consultoria-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: consultoria-db, property: password }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: IP_HASH_SALT
+        generateValue: true
+      # Preencher no painel do Render (sync:false):
+      - key: DATABASE_URL        # jdbc:postgresql://HOST:5432/consultoria (HOST = "Internal Database URL" do banco)
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS        # https://consultoria-rh-bay.vercel.app
+        sync: false
+      - key: SITE_URL            # https://consultoria-rh-bay.vercel.app
+        sync: false
+      - key: PUBLIC_BASE_URL     # https://consultoria-rh-bay.vercel.app
+        sync: false
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        sync: false
+      - key: MAIL_USER
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: LEAD_NOTIFY_TO
+        sync: false
