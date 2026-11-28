@@ -1,12 +1,6 @@
-# Blueprint do Render: sobe a API (Spring Boot, via api/Dockerfile) + PostgreSQL.
+# Blueprint do Render: sobe só a API (Spring Boot, via api/Dockerfile). O PostgreSQL fica no Neon (veja README.md).
 # Uso: no Render, New → Blueprint → escolha este repositório e informe o caminho
 # "configuracoes/render.yaml". Variáveis com sync:false são preenchidas no painel (veja README.md).
-databases:
-  - name: consultoria-db
-    plan: free            # shortcut: o plano free do Render apaga o banco após ~30 dias; use "basic-256mb" em produção real
-    databaseName: consultoria
-    user: consultoria
-
 services:
   - type: web
     name: consultoria-api
@@ -24,16 +18,16 @@ services:
         value: "true"
       - key: UPLOAD_DIR
         value: /app/uploads
-      - key: DB_USER
-        fromDatabase: { name: consultoria-db, property: user }
-      - key: DB_PASSWORD
-        fromDatabase: { name: consultoria-db, property: password }
       - key: JWT_SECRET
         generateValue: true
       - key: IP_HASH_SALT
         generateValue: true
       # Preencher no painel do Render (sync:false):
-      - key: DATABASE_URL        # jdbc:postgresql://HOST:5432/consultoria (HOST = "Internal Database URL" do banco)
+      - key: DATABASE_URL        # jdbc:postgresql://HOST_DIRETO/NOME_DO_BANCO?sslmode=require (host do Neon SEM "-pooler")
+        sync: false
+      - key: DB_USER             # usuário do Neon
+        sync: false
+      - key: DB_PASSWORD         # senha do Neon
         sync: false
       - key: ADMIN_EMAIL
         sync: false
