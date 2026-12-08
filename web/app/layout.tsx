@@ -8,7 +8,7 @@ import "../styles/globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
-export const viewport: Viewport = { themeColor: "#0f766e" };
+export const viewport: Viewport = { themeColor: "#ff6919" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();

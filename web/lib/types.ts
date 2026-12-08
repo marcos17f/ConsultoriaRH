@@ -126,6 +126,16 @@ export interface ApiErrorBody {
   fieldErrors: { field: string; message: string }[];
 }
 
+export interface Job {
+  id: string;
+  title: string;
+  location: string | null;
+  contractType: string | null;
+  description: string;
+  published: boolean;
+  sortOrder: number;
+}
+
 export interface Testimonial {
   id: string;
   author: string;

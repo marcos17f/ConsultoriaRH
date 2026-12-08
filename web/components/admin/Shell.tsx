@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, Inbox, LayoutDashboard, LogOut, MessageSquareQuote, Settings, UserCog } from "lucide-react";
+import { Briefcase, Inbox, LayoutDashboard, LogOut, MessageSquareQuote, Settings, UserCog, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "./AuthProvider";
@@ -9,6 +9,7 @@ const NAV = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard, adminOnly: false },
   { href: "/admin/leads", label: "Leads", icon: Inbox, adminOnly: false },
   { href: "/admin/servicos", label: "Serviços", icon: Briefcase, adminOnly: false },
+  { href: "/admin/vagas", label: "Vagas", icon: Users, adminOnly: false },
   { href: "/admin/depoimentos", label: "Depoimentos", icon: MessageSquareQuote, adminOnly: false },
   { href: "/admin/configuracoes", label: "Configurações", icon: Settings, adminOnly: true },
   { href: "/admin/usuarios", label: "Usuários", icon: UserCog, adminOnly: true },

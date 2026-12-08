@@ -9,25 +9,22 @@ import { whatsappUrl } from "@/lib/site";
 export const revalidate = 60;
 
 const STEPS = [
-  { icon: Compass, title: "Diagnóstico", text: "Entendemos a sua realidade, seus times e onde estão os gargalos." },
-  { icon: ListChecks, title: "Plano sob medida", text: "Desenhamos um plano claro, com prioridades e prazos realistas." },
-  { icon: Target, title: "Execução acompanhada", text: "Colocamos o plano em prática junto com a sua equipe." },
-  { icon: LineChart, title: "Resultados", text: "Medimos, ajustamos e evoluímos de forma contínua." },
+  { icon: Compass, title: "Alinhamento", text: "Entendimento da vaga, do perfil buscado e das necessidades da empresa." },
+  { icon: MessagesSquare, title: "Divulgação", text: "Atração de candidatos com aderência ao perfil da oportunidade." },
+  { icon: ListChecks, title: "Triagem", text: "Análise e seleção dos currículos mais alinhados à vaga." },
+  { icon: Target, title: "Apresentação", text: "Envio dos candidatos selecionados para a decisão da empresa." },
 ];
 
 const DIFFERENTIALS = [
-  { icon: HeartHandshake, title: "Atendimento próximo", text: "Você fala direto com quem executa, sem intermediários." },
-  { icon: ShieldCheck, title: "Confidencialidade", text: "Dados de pessoas tratados com ética e dentro da LGPD." },
-  { icon: MessagesSquare, title: "Linguagem simples", text: "Orientações práticas, sem jargão e sem enrolação." },
+  { icon: ShieldCheck, title: "Agilidade com critério", text: "Processos conduzidos com organização e atenção aos requisitos definidos." },
+  { icon: HeartHandshake, title: "Atendimento próximo", text: "Contato claro e acompanhamento das etapas junto à empresa." },
+  { icon: LineChart, title: "Foco no resultado", text: "Busca por profissionais alinhados à necessidade de cada oportunidade." },
 ];
 
-// Arquivo em web/public/video/hero.mp4. NEXT_PUBLIC_HERO_VIDEO troca o caminho; defina vazio para desligar o vídeo (hero só com o fundo marinho).
-const HERO_VIDEO = process.env.NEXT_PUBLIC_HERO_VIDEO ?? "/video/hero.mp4";
-
 const START = [
-  { icon: Compass, title: "Entender e diagnosticar", text: "Mapeamos a sua realidade e onde estão os gargalos.", href: "/servicos" },
-  { icon: Target, title: "Planejar e executar", text: "Plano sob medida, colocado em prática junto com o seu time.", href: "/servicos" },
-  { icon: LineChart, title: "Sustentar e evoluir", text: "Medimos resultados e ajustamos de forma contínua.", href: "/contato" },
+  { icon: Target, title: "Recrutamento e Seleção", text: "Processos seletivos para vagas administrativas e operacionais.", href: "/servicos" },
+  { icon: ListChecks, title: "Triagem estratégica", text: "Análise de currículos e aderência ao perfil de cada vaga.", href: "/servicos" },
+  { icon: MessagesSquare, title: "Acompanhamento", text: "Comunicação em todas as etapas até a apresentação dos candidatos.", href: "/contato" },
 ];
 
 export default async function Home() {
@@ -39,43 +36,39 @@ export default async function Home() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-brand-600 text-white">
-        {HERO_VIDEO && (
-          <>
-            <video aria-hidden="true" autoPlay muted loop playsInline preload="metadata" className="absolute inset-0 size-full object-cover motion-reduce:hidden">
-              <source src={HERO_VIDEO} type="video/mp4" />
-            </video>
-            <div aria-hidden="true" className="absolute inset-0 bg-brand-600/80" />
-          </>
-        )}
-        <div aria-hidden="true" className="absolute -right-32 -top-32 size-[28rem] rounded-full bg-brand-500 blur-3xl" />
-        <div aria-hidden="true" className="absolute -bottom-40 left-1/3 size-96 rounded-full bg-cyan/15 blur-3xl" />
-        <div className="container-page relative pb-40 pt-20 md:pb-48 md:pt-32">
-          <p className="inline-block rounded-full bg-accent-500 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-600">{s.brand_name}</p>
-          <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight md:text-7xl">
-            {heroStart}
-            {heroLast && <> <span className="text-accent-500">{heroLast}</span></>}
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg text-white/80 md:text-xl">{s.home_hero_subtitle}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            {wa && (
-              <WhatsAppLink href={wa} className="btn btn-accent">
-                Falar no WhatsApp
-              </WhatsAppLink>
-            )}
-            <Link href="/contato" className="btn btn-ghost">
-              Solicitar contato <ArrowRight className="size-5" aria-hidden="true" />
-            </Link>
+      <section className="container-page pt-24 md:pt-28">
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-brand-900 text-white">
+          <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden w-2/5 md:block">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="absolute inset-y-0 w-14 bg-accent-500/30 [clip-path:polygon(0_0,45%_0,100%_50%,45%_100%,0_100%,55%_50%)]" style={{ right: `${10 + i * 22}%` }} />
+            ))}
+          </div>
+          <div className="relative px-7 pb-16 pt-14 md:px-14 md:pb-24 md:pt-20">
+            <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.1] tracking-tight md:text-6xl">
+              {heroStart}
+              {heroLast && <> <span className="text-accent-500">{heroLast}</span></>}
+            </h1>
+            <p className="mt-6 max-w-xl text-lg text-white/85 md:text-xl">{s.home_hero_subtitle}</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link href="/contato" className="btn btn-accent !rounded-xl uppercase">
+                Quero contratar <ArrowRight className="size-5" aria-hidden="true" />
+              </Link>
+              {wa && (
+                <WhatsAppLink href={wa} className="btn btn-ghost !rounded-xl">
+                  Falar no WhatsApp
+                </WhatsAppLink>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="container-page relative z-10 -mt-24 md:-mt-28" aria-labelledby="comecar">
+      <section className="container-page relative z-10 mt-10" aria-labelledby="comecar">
         <h2 id="comecar" className="sr-only">Por onde começar</h2>
         <ul className="grid gap-5 md:grid-cols-3">
           {START.map((c) => (
             <li key={c.title}>
-              <Link href={c.href} className="group flex h-full flex-col rounded-card bg-white p-7 shadow-xl transition duration-200 hover:-translate-y-1">
+              <Link href={c.href} className="group flex h-full flex-col rounded-card bg-white p-7 border border-line transition duration-200 hover:-translate-y-1">
                 <c.icon className="size-8 text-brand-600" aria-hidden="true" />
                 <h3 className="mt-4 text-xl font-extrabold text-brand-600">{c.title}</h3>
                 <p className="mt-2 flex-1 text-muted">{c.text}</p>
@@ -115,16 +108,20 @@ export default async function Home() {
         )}
       </section>
 
-      <section className="mt-20 bg-surface py-20" aria-labelledby="como">
+      <section id="como" className="mt-20 bg-brand-900 py-20 text-white" aria-labelledby="como-titulo">
         <div className="container-page">
-          <h2 id="como" className="text-3xl font-extrabold tracking-tight md:text-4xl">Como trabalhamos</h2>
-          <ol className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <p className="text-sm font-bold uppercase tracking-wider text-accent-500">Como funciona</p>
+          <h2 id="como-titulo" className="mt-3 text-3xl font-extrabold tracking-tight md:text-5xl">Um processo simples, organizado e transparente</h2>
+          <p className="mt-3 text-white/80">Explicar as etapas ajuda o cliente a entender o método de trabalho.</p>
+          <ol className="mt-14 grid gap-10 md:grid-cols-4">
             {STEPS.map((st, i) => (
-              <li key={st.title} className="rounded-card bg-white p-6">
-                <span className="text-5xl font-extrabold text-brand-200">0{i + 1}</span>
-                <st.icon className="mt-3 size-7 text-brand-600" aria-hidden="true" />
-                <h3 className="mt-3 text-lg font-bold">{st.title}</h3>
-                <p className="mt-1 text-muted">{st.text}</p>
+              <li key={st.title} className="text-center">
+                <div className="flex items-center">
+                  <span className="mx-auto grid size-16 shrink-0 place-items-center rounded-full bg-accent-500 text-lg font-extrabold text-white md:mx-0">0{i + 1}</span>
+                  {i < STEPS.length - 1 && <span aria-hidden="true" className="ml-4 hidden h-px flex-1 bg-accent-500 md:block" />}
+                </div>
+                <h3 className="mt-5 text-xl font-bold md:text-left">{st.title}</h3>
+                <p className="mt-2 text-white/75 md:text-left">{st.text}</p>
               </li>
             ))}
           </ol>
@@ -132,7 +129,7 @@ export default async function Home() {
       </section>
 
       <section className="container-page pt-20" aria-labelledby="diferenciais">
-        <h2 id="diferenciais" className="text-3xl font-extrabold tracking-tight md:text-4xl">Por que escolher a gente</h2>
+        <h2 id="diferenciais" className="text-3xl font-extrabold tracking-tight md:text-4xl">Mais do que preencher vagas: construir conexões</h2>
         <ul className="mt-10 grid gap-6 md:grid-cols-3">
           {DIFFERENTIALS.map((d) => (
             <li key={d.title} className="flex gap-4">
@@ -173,14 +170,24 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="container-page pt-20" aria-labelledby="contato">
-        <div className="grid gap-10 md:grid-cols-5">
-          <div className="md:col-span-2">
-            <h2 id="contato" className="text-3xl font-extrabold tracking-tight md:text-4xl">Vamos conversar?</h2>
-            <p className="mt-3 text-muted">Conte o que você precisa e retornamos rapidinho.</p>
-          </div>
-          <div className="md:col-span-3">
+      <section className="container-page py-20" aria-labelledby="contato">
+        <p className="text-sm font-bold uppercase tracking-wider text-accent-600">Contato</p>
+        <h2 id="contato" className="mt-3 text-3xl font-extrabold tracking-tight md:text-5xl">Sua próxima contratação começa aqui.</h2>
+        <p className="mt-3 text-muted">O próximo passo é claro para cada público.</p>
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <div className="rounded-[2rem] border border-line bg-white p-7 shadow-sm">
+            <h3 className="text-2xl font-extrabold text-brand-600">Para empresas</h3>
+            <p className="mb-5 mt-2 text-muted">Solicite uma proposta informando nome, empresa, e-mail, telefone e dados da vaga.</p>
             <DeferredContactForm services={services} whatsappHref={wa} />
+          </div>
+          <div className="rounded-[2rem] border border-line bg-white p-7 shadow-sm">
+            <h3 className="text-2xl font-extrabold text-brand-600">Para candidatos</h3>
+            <p className="mt-2 text-muted">Quer participar dos processos seletivos? Envie seu currículo e acompanhe as oportunidades abertas.</p>
+            {wa && (
+              <WhatsAppLink href={whatsappUrl(s, "Olá! Gostaria de enviar meu currículo para os processos seletivos da Integra Soluções.")} className="btn btn-accent mt-6 !rounded-xl">
+                Enviar currículo
+              </WhatsAppLink>
+            )}
           </div>
         </div>
       </section>

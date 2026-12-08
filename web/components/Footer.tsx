@@ -1,4 +1,5 @@
 import { ExternalLink, Mail, Phone } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { Settings } from "@/lib/types";
 
@@ -7,7 +8,7 @@ export function Footer({ settings: s }: { settings: Settings }) {
     <footer className="bg-grafite text-white/80">
       <div className="container-page grid gap-10 py-14 md:grid-cols-3">
         <div>
-          <p className="text-xl font-bold text-white">{s.brand_name}</p>
+          <Image src="/logo-integra.png" alt={s.brand_name} width={1396} height={302} className="h-10 w-auto rounded-lg bg-white px-3 py-2" />
           <p className="mt-2 max-w-xs text-white/60">{s.tagline}</p>
         </div>
         <div>

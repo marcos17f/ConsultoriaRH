@@ -4,24 +4,25 @@
 @theme {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-50: #f3f2fb;
-  --color-brand-100: #dcd9f2;
-  --color-brand-200: #b9b5e0;
-  --color-brand-500: #17106b;
-  --color-brand-600: #0a0046;
-  --color-brand-700: #0a0046;
-  --color-brand-900: #0a0046;
+  /* Identidade Integra Soluções: cinza-azulado e laranja da logo oficial. */
+  --color-brand-50: #f6f7f9;
+  --color-brand-100: #d7dadf;
+  --color-brand-200: #b4b9c2;
+  --color-brand-500: #475066;
+  --color-brand-600: #313948;
+  --color-brand-700: #262d39;
+  --color-brand-900: #141619;
 
-  --color-accent-400: #a6ff3d;
-  --color-accent-500: #89fc00;
-  --color-accent-600: #3f6b00;
-  --color-cyan: #4bdcd1;
-  --color-grafite: #1e1e24;
+  --color-accent-400: #ff8340;
+  --color-accent-500: #ff6919;
+  --color-accent-600: #c2410c;
+  --color-cyan: #ff8340;
+  --color-grafite: #141619;
 
-  --color-ink: #1e1e24;
-  --color-muted: #4a4a55;
-  --color-surface: #eeeeee;
-  --color-line: #dddde3;
+  --color-ink: #141619;
+  --color-muted: #69707b;
+  --color-surface: #f6f7f9;
+  --color-line: #d7dadf;
 
   --radius-card: 1.5rem;
 }
@@ -82,7 +83,7 @@ body {
 }
 .btn-accent {
   background: var(--color-accent-500);
-  color: var(--color-brand-600);
+  color: var(--color-ink);
 }
 .btn-accent:hover {
   background: var(--color-accent-400);
@@ -138,4 +139,10 @@ body {
   .marquee-track {
     animation: none;
   }
+}
+
+/* Botão do menu flutuante na cor da marca. */
+.dk .dk-cta.dk-cta {
+  background: var(--color-accent-500);
+  color: var(--color-ink);
 }
