@@ -4,13 +4,13 @@ import { Markdown } from "@/components/Markdown";
 import { getSettings } from "@/lib/api";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Sobre", description: "Nossa história e nossos valores.", alternates: { canonical: "/sobre" } };
+export const metadata: Metadata = { title: "Quem somos", description: "Conheça a Integra Soluções, nossa história e nossos valores.", alternates: { canonical: "/sobre" } };
 
 export default async function AboutPage() {
   const s = await getSettings();
   return (
     <div className="container-page max-w-3xl py-16">
-      <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl">Sobre nós</h1>
+      <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl">Quem somos</h1>
       <section className="mt-10" aria-labelledby="historia">
         <h2 id="historia" className="mb-3 text-2xl font-bold">Nossa história</h2>
         <Markdown>{s.about_history}</Markdown>

@@ -1,3 +1,4 @@
+import { ABOUT_HISTORY, ABOUT_VALUES, HOME_ABOUT } from "./about";
 import { type Job, type Service, type Settings, type Testimonial, SETTING_KEYS } from "./types";
 
 // Leitura pública no servidor (ISR de 60 s). Se a API estiver fora do ar, devolve fallback
@@ -33,6 +34,12 @@ export async function getSettings(): Promise<Settings> {
   const data = (await get<Partial<Settings>>("/api/public/settings")) ?? {};
   const out = {} as Settings;
   for (const k of SETTING_KEYS) out[k] = data[k] ?? "";
+  if (!out.about_history) out.about_history = ABOUT_HISTORY;
+  if (!out.about_values) out.about_values = ABOUT_VALUES;
+  if (!out.home_about_text) out.home_about_text = HOME_ABOUT;
+  if (!out.whatsapp_number) out.whatsapp_number = "5511960677776";
+  if (!out.instagram) out.instagram = "https://www.instagram.com/integraoficial_/";
+  if (!out.linkedin) out.linkedin = "https://www.linkedin.com/company/integrasolucoes/";
   if (!out.brand_name) out.brand_name = "Integra Soluções";
   if (!out.home_hero_title) out.home_hero_title = "Conectamos talentos às empresas que querem crescer.";
   if (!out.home_hero_subtitle) out.home_hero_subtitle = "Recrutamento e Seleção com agilidade, critério e foco no resultado.";
