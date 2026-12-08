@@ -65,6 +65,7 @@ export function Footer({ settings: s }: { settings: Settings }) {
               )}
             </div>
             <p className="mt-8 text-sm text-white/50">© {new Date().getFullYear()} {s.brand_name}. Todos os direitos reservados.</p>
+            <p className="mt-1 text-sm text-white/50">Desenvolvido por <b className="font-semibold text-white/70">MarcosLab</b></p>
           </div>
 
           {COLUMNS.map((c) => (
