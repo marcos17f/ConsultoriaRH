@@ -42,7 +42,7 @@ export function BuscaVagas({ initial, locations = [] }: { initial?: { q?: string
           list="busca-vagas-locais"
           autoComplete="off"
           aria-label="Buscar por cargo, cidade ou palavra-chave"
-          placeholder="Digite cargo, cidade ou palavra-chave..."
+          placeholder="Cargo, cidade ou palavra-chave"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           className="w-full min-w-0 bg-transparent py-2 text-ink outline-none"
