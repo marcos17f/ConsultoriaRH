@@ -1,7 +1,18 @@
-# Consultoria RH — site institucional + painel
+# Integra Soluções — site institucional + painel
+
+Site e painel administrativo da **Integra Soluções**, consultoria de Recrutamento e Seleção para vagas administrativas e operacionais.
 
 Monorepo: `api/` (Spring Boot 3 · Java 21 · PostgreSQL 16 · Flyway) e `web/` (Next.js 16 · TypeScript · Tailwind).
-Marca, contatos, textos e serviços vêm do banco e são editados pelo painel (`/admin`), sem deploy.
+Marca, contatos, textos, serviços, vagas e depoimentos vêm do banco e são editados pelo painel (`/admin`), sem deploy.
+
+**Documentação completa:** [`docs/`](docs/README.md) (funcionalidades, guia do painel, identidade visual, API, banco de dados e pendências).
+
+## Destaques
+
+- Seis serviços de Recrutamento e Seleção, com página própria e botão de proposta comercial via WhatsApp.
+- Página de vagas abertas com busca e filtro por tipo de contrato.
+- Mini-chat de WhatsApp (empresa ou candidato) e menu flutuante responsivo.
+- Painel com leads, serviços, vagas, depoimentos, configurações e usuários.
 
 ## Rodar com Docker
 
