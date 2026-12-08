@@ -23,5 +23,5 @@ export function Header({ settings }: { settings: Settings }) {
   const cta = settings.whatsapp_number
     ? { label: "WhatsApp", href: whatsappUrl(settings), external: true }
     : { label: "Quero contratar", href: "/contato" };
-  return <DockNav brand={{ label: settings.brand_name, href: "/" }} tabs={TABS} cta={cta} />;
+  return <DockNav brand={{ label: settings.brand_name, href: "/", img: "/logo-integra.png" }} tabs={TABS} cta={cta} />;
 }

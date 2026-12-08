@@ -16,6 +16,33 @@ export function WhatsAppFloat({ settings }: { settings: Settings }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
 
+  // Qualquer link wa.me da página abre este chat (com a mensagem já preenchida) em vez de sair do site.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="https://wa.me/"]');
+      if (!a) return;
+      e.preventDefault();
+      setText(new URL(a.href).searchParams.get("text") ?? "");
+      setOpen(true);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
+  // Abre sozinho uma vez por visita, alguns segundos depois de o site carregar.
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("wa-seen")) return;
+    } catch {}
+    const id = window.setTimeout(() => {
+      setOpen(true);
+      try {
+        sessionStorage.setItem("wa-seen", "1");
+      } catch {}
+    }, 5000);
+    return () => window.clearTimeout(id);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -76,7 +103,12 @@ export function WhatsAppFloat({ settings }: { settings: Settings }) {
       )}
       <button
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          setOpen(!open);
+          try {
+            sessionStorage.setItem("wa-seen", "1");
+          } catch {}
+        }}
         aria-expanded={open}
         aria-label={open ? "Fechar conversa" : "Abrir conversa no WhatsApp"}
         className="grid size-14 place-items-center rounded-full bg-[#1fa855] text-white shadow-lg transition-transform duration-150 hover:scale-105"

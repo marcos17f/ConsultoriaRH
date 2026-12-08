@@ -97,3 +97,8 @@
 .dk-ph-s{display:block;width:34px;height:34px;border-radius:8px;flex:none;background:linear-gradient(135deg,#ff6919,#c2410c)}
 .dk-mitem .dk-ph-s{width:52px;height:52px;border-radius:10px}
 .dk-brand{white-space:nowrap}
+
+/* Logo oficial (letras escuras) sobre pílula branca para ler no vidro escuro. */
+.dk .dk-brand-img{display:flex;align-items:center;padding:5px 12px;margin-right:6px;border-radius:999px;background:#fff}
+.dk-brand-img img{display:block;height:24px;width:auto}
+@media(max-width:720px){.dk-brand{max-width:none}.dk-brand-img img{height:20px}}

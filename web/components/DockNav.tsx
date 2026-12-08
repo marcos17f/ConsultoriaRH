@@ -13,7 +13,7 @@ export type DockCta = { label: string; href: string; external?: boolean }
 
 const WIDTH = { split: 700, cards: 620, entries: 540 } as const
 
-export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: string; href: string }; tabs: DockTab[]; cta: DockCta; extra?: ReactNode }) {
+export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: string; href: string; img?: string }; tabs: DockTab[]; cta: DockCta; extra?: ReactNode }) {
   const [open, setOpen] = useState<number | null>(null)
   const [hover, setHover] = useState(0)
   const [mob, setMob] = useState(false)
@@ -43,7 +43,12 @@ export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: 
     <div className="dk-wrap">
       <div ref={ref} className={`dk${panel ? " dk-open" : ""}${mob ? " dk-mob" : ""}${extra ? " dk-has-extra" : ""}`} style={{ ["--dk-w" as string]: panel ? `${WIDTH[panel.type]}px` : undefined }}>
         <div className="dk-bar" role="navigation" aria-label="Principal">
-          {brand && <a className="dk-brand" href={brand.href} onClick={go}>{brand.label}</a>}
+          {brand && (
+            <a className={`dk-brand${brand.img ? " dk-brand-img" : ""}`} href={brand.href} onClick={go} aria-label={brand.label}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {brand.img ? <img src={brand.img} alt={brand.label} /> : brand.label}
+            </a>
+          )}
           {tabs.map((t, i) =>
             t.panel ? (
               <button
