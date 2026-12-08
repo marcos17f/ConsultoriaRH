@@ -29,7 +29,7 @@ export default async function PublicLayout({ children }: { children: React.React
         Pular para o conteúdo
       </a>
       <Header settings={s} />
-      <main id="conteudo" className="pb-20">{children}</main>
+      <main id="conteudo" className="pb-20 pt-20">{children}</main>
       <Footer settings={s} />
       <WhatsAppFloat settings={s} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org).replace(/</g, "\\u003c") }} />

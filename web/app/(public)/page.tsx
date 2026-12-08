@@ -1,9 +1,10 @@
 import { ArrowRight, Compass, HeartHandshake, LineChart, ListChecks, MessagesSquare, ShieldCheck, Target } from "lucide-react";
 import Link from "next/link";
+import { BuscaVagas } from "@/components/BuscaVagas";
 import { DeferredContactForm } from "@/components/DeferredContactForm";
 import { ServiceCard } from "@/components/ServiceCard";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
-import { getServices, getSettings, getTestimonials } from "@/lib/api";
+import { getJobs, getServices, getSettings, getTestimonials } from "@/lib/api";
 import { whatsappUrl } from "@/lib/site";
 
 export const revalidate = 60;
@@ -28,7 +29,8 @@ const START = [
 ];
 
 export default async function Home() {
-  const [s, services, testimonials] = await Promise.all([getSettings(), getServices(), getTestimonials()]);
+  const [s, services, testimonials, jobs] = await Promise.all([getSettings(), getServices(), getTestimonials(), getJobs()]);
+  const locations = [...new Set(jobs.map((j) => j.location).filter((l): l is string => !!l))];
   const wa = s.whatsapp_number ? whatsappUrl(s) : undefined;
   const words = s.home_hero_title.trim().split(/\s+/);
   const heroLast = words.length > 1 ? words.pop() : "";
@@ -36,7 +38,7 @@ export default async function Home() {
 
   return (
     <>
-      <section className="container-page pt-24 md:pt-28">
+      <section className="container-page pt-4 md:pt-6">
         <div className="relative overflow-hidden rounded-[2.5rem] bg-brand-900 text-white">
           <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden w-2/5 md:block">
             {[0, 1, 2].map((i) => (
@@ -106,6 +108,11 @@ export default async function Home() {
         ) : (
           <p className="mt-10 rounded-card bg-surface p-8 text-muted">Em breve, novos serviços por aqui.</p>
         )}
+      </section>
+
+      <section className="container-page pt-14" aria-labelledby="busca-vagas">
+        <h2 id="busca-vagas" className="mb-5 text-center text-2xl font-extrabold tracking-tight text-brand-600 md:text-3xl">Procurando uma oportunidade?</h2>
+        <BuscaVagas locations={locations} />
       </section>
 
       <section id="como" className="mt-20 bg-brand-900 py-20 text-white" aria-labelledby="como-titulo">

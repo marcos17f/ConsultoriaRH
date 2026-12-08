@@ -60,11 +60,11 @@ export default function DashboardPage() {
           <ChartBox title="Leads por dia" empty={data.total === 0}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data.daily.map((d) => ({ ...d, label: d.date.slice(8) + "/" + d.date.slice(5, 7) }))}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#dfe8e5" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#d7dadf" />
                 <XAxis dataKey="label" />
                 <YAxis allowDecimals={false} />
                 <Tooltip />
-                <Line type="monotone" dataKey="count" name="Leads" stroke="#0f766e" strokeWidth={2.5} dot={false} />
+                <Line type="monotone" dataKey="count" name="Leads" stroke="#ff6919" strokeWidth={2.5} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </ChartBox>
@@ -72,22 +72,22 @@ export default function DashboardPage() {
             <ChartBox title="Leads por origem" empty={data.bySource.length === 0}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.bySource}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#dfe8e5" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#d7dadf" />
                   <XAxis dataKey="name" />
                   <YAxis allowDecimals={false} />
                   <Tooltip />
-                  <Bar dataKey="count" name="Leads" fill="#e8a15a" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="count" name="Leads" fill="#313948" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartBox>
             <ChartBox title="Leads por serviço" empty={data.byService.length === 0}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.byService} layout="vertical" margin={{ left: 40 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#dfe8e5" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#d7dadf" />
                   <XAxis type="number" allowDecimals={false} />
                   <YAxis type="category" dataKey="name" width={120} />
                   <Tooltip />
-                  <Bar dataKey="count" name="Leads" fill="#0f766e" radius={[0, 6, 6, 0]} />
+                  <Bar dataKey="count" name="Leads" fill="#ff6919" radius={[0, 6, 6, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartBox>

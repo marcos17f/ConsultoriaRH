@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BuscaVagas } from "@/components/BuscaVagas";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { getJobs, getSettings } from "@/lib/api";
 import { whatsappUrl } from "@/lib/site";
@@ -10,15 +11,25 @@ export const metadata: Metadata = {
   alternates: { canonical: "/vagas" },
 };
 
-export default async function JobsPage() {
-  const [jobs, s] = await Promise.all([getJobs(), getSettings()]);
+const norm = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+export default async function JobsPage({ searchParams }: { searchParams: Promise<{ q?: string; contrato?: string }> }) {
+  const { q = "", contrato = "" } = await searchParams;
+  const [all, s] = await Promise.all([getJobs(), getSettings()]);
+  const terms = norm(q).split(/\s+/).filter(Boolean);
+  const jobs = all.filter((j) => {
+    const hay = norm(`${j.title} ${j.location ?? ""} ${j.description}`);
+    return terms.every((t) => hay.includes(t)) && (!contrato || j.contractType === contrato);
+  });
+  const locations = [...new Set(all.map((j) => j.location).filter((l): l is string => !!l))];
   const hasWa = !!s.whatsapp_number;
   return (
-    <div className="container-page pb-16 pt-28">
+    <div className="container-page py-16">
       <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl">Vagas abertas</h1>
       <p className="mt-3 max-w-2xl text-lg text-muted">Candidate-se às oportunidades dos nossos processos seletivos.</p>
+      <div className="mt-8"><BuscaVagas initial={{ q, contrato }} locations={locations} /></div>
       {jobs.length === 0 ? (
-        <p className="mt-10 rounded-card bg-surface p-8 text-muted">No momento não há vagas abertas. Envie seu currículo pelo WhatsApp e avisaremos quando surgir uma oportunidade.</p>
+        <p className="mt-10 rounded-card bg-surface p-8 text-muted">{all.length ? "Nenhuma vaga encontrada para essa busca. Tente outros termos." : "No momento não há vagas abertas. Envie seu currículo pelo WhatsApp e avisaremos quando surgir uma oportunidade."}</p>
       ) : (
         <ul className="mt-10 grid gap-6 md:grid-cols-2">
           {jobs.map((j) => (
