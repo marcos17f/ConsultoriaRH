@@ -1,3 +1,4 @@
+import { DEFAULT_SERVICES } from "./services-default";
 import { ABOUT_HISTORY, ABOUT_VALUES, HOME_ABOUT } from "./about";
 import { type Job, type Service, type Settings, type Testimonial, SETTING_KEYS } from "./types";
 
@@ -15,11 +16,12 @@ async function get<T>(path: string): Promise<T | null> {
 }
 
 export async function getServices(): Promise<Service[]> {
-  return (await get<Service[]>("/api/public/services")) ?? [];
+  return (await get<Service[]>("/api/public/services")) ?? DEFAULT_SERVICES;
 }
 
-export function getService(slug: string): Promise<Service | null> {
-  return get<Service>(`/api/public/services/${encodeURIComponent(slug)}`);
+export async function getService(slug: string): Promise<Service | null> {
+  const found = await get<Service>(`/api/public/services/${encodeURIComponent(slug)}`);
+  return found ?? DEFAULT_SERVICES.find((s) => s.slug === slug) ?? null;
 }
 
 export async function getJobs(): Promise<Job[]> {

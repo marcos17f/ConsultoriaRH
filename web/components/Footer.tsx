@@ -8,9 +8,12 @@ const COLUMNS = [
   {
     title: "Soluções",
     links: [
-      { href: "/servicos", label: "Recrutamento e Seleção" },
-      { href: "/servicos", label: "Triagem estratégica" },
-      { href: "/servicos", label: "Acompanhamento" },
+      { href: "/servicos/recrutamento-e-selecao", label: "Recrutamento e Seleção" },
+      { href: "/servicos/triagem-e-analise-de-curriculos", label: "Triagem de Currículos" },
+      { href: "/servicos/entrevistas-e-avaliacao-de-candidatos", label: "Entrevistas e Avaliação" },
+      { href: "/servicos/apresentacao-de-shortlist", label: "Shortlist" },
+      { href: "/servicos/banco-de-talentos", label: "Banco de Talentos" },
+      { href: "/servicos/recrutamento-sob-demanda", label: "Recrutamento Sob Demanda" },
     ],
   },
   {

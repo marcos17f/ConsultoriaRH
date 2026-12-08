@@ -2,11 +2,15 @@ import {
   Briefcase,
   Building2,
   ClipboardList,
+  Database,
   Handshake,
   Headset,
+  ListChecks,
   Megaphone,
+  MessagesSquare,
   PhoneCall,
   Sparkles,
+  Timer,
   TrendingUp,
   Users,
   Wallet,
@@ -25,6 +29,10 @@ export const ICONS: Record<string, LucideIcon> = {
   "clipboard-list": ClipboardList,
   handshake: Handshake,
   sparkles: Sparkles,
+  messages: MessagesSquare,
+  "list-checks": ListChecks,
+  database: Database,
+  timer: Timer,
 };
 
 export function ServiceIcon({ name, className }: { name: string | null; className?: string }) {

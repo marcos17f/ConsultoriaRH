@@ -9,6 +9,8 @@ import { whatsappUrl } from "@/lib/site";
 
 export const revalidate = 60;
 
+const PROPOSAL_MSG = "Olá! Gostaria de solicitar uma proposta comercial de Recrutamento e Seleção.";
+
 const STEPS = [
   { icon: Compass, title: "Alinhamento", text: "Entendimento da vaga, do perfil buscado e das necessidades da empresa." },
   { icon: MessagesSquare, title: "Divulgação", text: "Atração de candidatos com aderência ao perfil da oportunidade." },
@@ -97,17 +99,27 @@ export default async function Home() {
       )}
 
       <section className="container-page pt-20" aria-labelledby="servicos">
-        <h2 id="servicos" className="text-3xl font-extrabold tracking-tight md:text-4xl">Nossos serviços</h2>
-        <p className="mt-3 max-w-2xl text-muted">Soluções para cada momento da sua empresa.</p>
+        <p className="text-sm font-bold uppercase tracking-wider text-accent-600">Soluções</p>
+        <h2 id="servicos" className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight text-brand-600 md:text-5xl">Consultoria especializada em Recrutamento e Seleção</h2>
+        <p className="mt-4 max-w-2xl text-lg text-muted">Atendemos vagas administrativas e operacionais, do alinhamento do perfil à apresentação dos candidatos.</p>
         {services.length > 0 ? (
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {services.map((sv) => (
-              <ServiceCard key={sv.id} service={sv} />
+            {services.map((sv, i) => (
+              <ServiceCard key={sv.id} service={sv} index={i} />
             ))}
           </div>
         ) : (
           <p className="mt-10 rounded-card bg-surface p-8 text-muted">Em breve, novos serviços por aqui.</p>
         )}
+        <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-card bg-brand-900 p-7 text-white md:flex-row md:items-center md:p-9">
+          <div>
+            <p className="text-xl font-extrabold md:text-2xl">Precisa contratar? Fale com a Integra.</p>
+            <p className="mt-1 text-white/70">Receba uma proposta comercial sob medida para a sua vaga.</p>
+          </div>
+          <WhatsAppLink href={whatsappUrl(s, PROPOSAL_MSG)} className="btn btn-accent shrink-0 !rounded-xl">
+            Solicitar uma proposta comercial
+          </WhatsAppLink>
+        </div>
       </section>
 
       <section className="container-page pt-14" aria-labelledby="busca-vagas">

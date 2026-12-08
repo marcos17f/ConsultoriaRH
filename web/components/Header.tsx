@@ -4,9 +4,12 @@ import DockNav, { type DockTab } from "./DockNav";
 
 const TABS: DockTab[] = [
   { label: "Soluções", panel: { type: "split", items: [
-    { title: "Recrutamento e Seleção", desc: "Vagas administrativas e operacionais", href: "/servicos", img: "" },
-    { title: "Triagem estratégica", desc: "Análise de currículos e aderência", href: "/servicos", img: "" },
-    { title: "Acompanhamento", desc: "Todas as etapas até a apresentação", href: "/servicos", img: "" },
+    { title: "Recrutamento e Seleção", desc: "Do alinhamento do perfil aos finalistas", href: "/servicos/recrutamento-e-selecao", img: "" },
+    { title: "Triagem de Currículos", desc: "Análise criteriosa de cada perfil", href: "/servicos/triagem-e-analise-de-curriculos", img: "" },
+    { title: "Entrevistas e Avaliação", desc: "Competências e compatibilidade", href: "/servicos/entrevistas-e-avaliacao-de-candidatos", img: "" },
+    { title: "Shortlist", desc: "Candidatos pré-selecionados", href: "/servicos/apresentacao-de-shortlist", img: "" },
+    { title: "Banco de Talentos", desc: "Busca na nossa base de profissionais", href: "/servicos/banco-de-talentos", img: "" },
+    { title: "Recrutamento Sob Demanda", desc: "Pontual ou recorrente", href: "/servicos/recrutamento-sob-demanda", img: "" },
   ] } },
   { label: "Empresa", panel: { type: "cards", items: [
     { title: "Quem somos", desc: "Conheça a Integra", href: "/sobre", img: "" },
