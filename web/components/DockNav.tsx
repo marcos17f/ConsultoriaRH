@@ -11,7 +11,7 @@ export type DockPanel =
 export type DockTab = { label: string; href?: string; panel?: DockPanel }
 export type DockCta = { label: string; href: string; external?: boolean }
 
-const WIDTH = { split: 640, cards: 520, entries: 440 } as const
+const WIDTH = { split: 700, cards: 620, entries: 540 } as const
 
 export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: string; href: string }; tabs: DockTab[]; cta: DockCta; extra?: ReactNode }) {
   const [open, setOpen] = useState<number | null>(null)
@@ -84,8 +84,10 @@ export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: 
                 </ul>
                 <div className="dk-prev">
                   {panel.items.map((it, i) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img key={it.img} src={it.img} alt="" className={hover === i ? "on" : ""} />
+                    it.img
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <img key={it.title} src={it.img} alt="" className={hover === i ? "on" : ""} />
+                      : <div key={it.title} className={`dk-ph${hover === i ? " on" : ""}`}><b>{String(i + 1).padStart(2, "0")}</b><span>{it.title}</span></div>
                   ))}
                   <em className="dk-arrow" aria-hidden="true">↗</em>
                   <span className="dk-count">{String(hover + 1).padStart(2, "0")} / {String(panel.items.length).padStart(2, "0")}</span>
@@ -96,7 +98,7 @@ export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: 
             {panel?.type === "cards" && (
               <div key={`c${open}`} className="dk-cards dk-in">
                 {panel.items.map((it) => (
-                  <a key={it.title} href={it.href} onClick={go} style={{ backgroundImage: `url(${it.img})` }}>
+                  <a key={it.title} href={it.href} onClick={go} style={it.img ? { backgroundImage: `url(${it.img})` } : undefined}>
                     <em className="dk-arrow" aria-hidden="true">↗</em>
                     <span><b>{it.title}</b><small>{it.desc}</small></span>
                   </a>
@@ -110,7 +112,7 @@ export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: 
                 {panel.items.map((it) => (
                   <a key={it.title} href={it.href} onClick={go}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={it.img} alt="" />
+                    {it.img ? <img src={it.img} alt="" /> : <u className="dk-ph-s" aria-hidden="true" />}
                     <span><b>{it.title}</b><small>{it.desc}</small></span>
                     <i aria-hidden="true">↗</i>
                   </a>
@@ -133,7 +135,7 @@ export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: 
                       {t.panel.items.map((it) => (
                         <a key={it.title} className="dk-mitem" href={it.href} onClick={go}>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={it.img} alt="" loading="lazy" />
+                          {it.img ? <img src={it.img} alt="" loading="lazy" /> : <u className="dk-ph-s" aria-hidden="true" />}
                           <span><b>{it.title}</b><small>{it.desc}</small></span>
                           <i aria-hidden="true">↗</i>
                         </a>

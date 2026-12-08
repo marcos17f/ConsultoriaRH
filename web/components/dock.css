@@ -85,3 +85,15 @@
   .dk-mitem b{display:block;font-size:13px}
   .dk-mitem i{font-style:normal;opacity:.5}
 }
+
+/* Sem foto: bloco na cor da marca. */
+.dk-ph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:14px;background:linear-gradient(135deg,#ff6919,#c2410c);opacity:0;transform:scale(1.06);transition:opacity .5s,transform .8s cubic-bezier(.22,1,.36,1)}
+.dk-ph.on{opacity:1;transform:none}
+.dk-ph b{font-size:42px;line-height:1;font-weight:800;color:rgba(255,255,255,.9)}
+.dk-ph span{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)}
+.dk-cards a:not([style]){background:linear-gradient(160deg,#ff6919,#7c2a08)}
+.dk-cards a:nth-child(2):not([style]){background:linear-gradient(160deg,#475066,#141619)}
+.dk-cards a:nth-child(3):not([style]){background:linear-gradient(160deg,#ff8340,#c2410c)}
+.dk-ph-s{display:block;width:34px;height:34px;border-radius:8px;flex:none;background:linear-gradient(135deg,#ff6919,#c2410c)}
+.dk-mitem .dk-ph-s{width:52px;height:52px;border-radius:10px}
+.dk-brand{white-space:nowrap}
