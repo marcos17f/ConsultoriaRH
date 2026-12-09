@@ -39,7 +39,9 @@ export default function LoginPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-surface px-5">
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-full max-w-sm rounded-card border border-line bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-extrabold">Entrar no painel</h1>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-integra.png" alt="Integra Soluções" className="h-12 w-auto" />
+        <h1 className="mt-6 text-2xl font-extrabold">Entrar no painel</h1>
         <div className="mt-6">
           <Label htmlFor="email">E-mail</Label>
           <input id="email" type="email" autoComplete="username" className="field" aria-invalid={errors.email ? true : undefined} {...register("email")} />
@@ -51,7 +53,7 @@ export default function LoginPage() {
           <FieldError message={errors.password?.message} />
         </div>
         {error && <p role="alert" className="mt-4 rounded-xl bg-[#fef3f2] p-3 text-sm text-[#b42318]">{error}</p>}
-        <button type="submit" disabled={isSubmitting} className="btn btn-primary mt-6 w-full">
+        <button type="submit" disabled={isSubmitting} className="btn btn-accent mt-6 w-full">
           {isSubmitting && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
           Entrar
         </button>

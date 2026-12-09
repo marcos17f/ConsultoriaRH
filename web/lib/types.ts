@@ -9,6 +9,8 @@ export const AREA_LABEL: Record<Area, string> = {
   FINANCEIRO: "Financeiro",
 };
 
+export const CONTRACT_TYPES = ["CLT", "PJ", "Temporário", "Estágio", "Jovem aprendiz"] as const;
+
 export interface Service {
   id: string;
   slug: string;
@@ -56,9 +58,9 @@ export type Settings = Record<SettingKey, string>;
 export type LeadStatus = "NEW" | "CONTACTED" | "PROPOSAL_SENT" | "WON" | "LOST";
 export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
   NEW: "Novo",
-  CONTACTED: "Em contato",
+  CONTACTED: "Contatado",
   PROPOSAL_SENT: "Proposta enviada",
-  WON: "Fechado",
+  WON: "Ganho",
   LOST: "Perdido",
 };
 
@@ -118,6 +120,9 @@ export interface Dashboard {
   bySource: { name: string; count: number }[];
   byService: { name: string; count: number }[];
   conversionRate: number;
+  candidates: number;
+  candidatesByArea: { name: string; count: number }[];
+  jobsPublished: number;
 }
 
 export interface ApiErrorBody {
@@ -126,7 +131,30 @@ export interface ApiErrorBody {
   fieldErrors: { field: string; message: string }[];
 }
 
+export const JOB_AREAS = ["ADMINISTRATIVA", "OPERACIONAL"] as const;
+export type JobArea = (typeof JOB_AREAS)[number];
+export const JOB_AREA_LABEL: Record<JobArea, string> = { ADMINISTRATIVA: "Administrativa", OPERACIONAL: "Operacional" };
+
+export type CandidateStatus = "NEW" | "REVIEWING" | "ARCHIVED";
+export const CANDIDATE_STATUS_LABEL: Record<CandidateStatus, string> = { NEW: "Novo", REVIEWING: "Em análise", ARCHIVED: "Arquivado" };
+
+export interface Candidate {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  city: string | null;
+  area: JobArea | null;
+  jobId: string | null;
+  jobTitle: string | null;
+  message: string | null;
+  status: CandidateStatus;
+  consentAt: string;
+  createdAt: string;
+}
+
 export interface Job {
+  area: JobArea | null;
   id: string;
   title: string;
   location: string | null;

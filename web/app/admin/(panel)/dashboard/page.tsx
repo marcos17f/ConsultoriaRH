@@ -52,10 +52,15 @@ export default function DashboardPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <Card label="Leads novos" value={data.byStatus.NEW} />
-            <Card label="Em contato" value={data.byStatus.CONTACTED} />
+            <Card label="Contatados" value={data.byStatus.CONTACTED} />
             <Card label="Propostas" value={data.byStatus.PROPOSAL_SENT} />
-            <Card label="Fechados" value={data.byStatus.WON} />
+            <Card label="Ganhos" value={data.byStatus.WON} />
             <Card label="Taxa de conversão" value={`${(data.conversionRate * 100).toFixed(1)}%`} />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Card label="Vagas publicadas" value={data.jobsPublished} />
+            <Card label="Currículos no período" value={data.candidates} />
+            <Card label="Administrativas / Operacionais" value={`${data.candidatesByArea.find((a) => a.name === "ADMINISTRATIVA")?.count ?? 0} / ${data.candidatesByArea.find((a) => a.name === "OPERACIONAL")?.count ?? 0}`} />
           </div>
           <ChartBox title="Leads por dia" empty={data.total === 0}>
             <ResponsiveContainer width="100%" height="100%">

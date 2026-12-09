@@ -11,7 +11,7 @@ import { ICONS } from "@/components/ServiceIcon";
 import { serviceSchema, type ServiceForm } from "@/lib/schemas";
 import { ApiError, api } from "@/lib/session";
 import { slugify } from "@/lib/site";
-import { AREAS, AREA_LABEL, type Service } from "@/lib/types";
+import type { Service } from "@/lib/types";
 import { useToast } from "./Toast";
 import { FieldError, Label, Skeleton } from "./ui";
 
@@ -102,12 +102,7 @@ export function ServiceEditor({ id }: { id?: string }) {
           <input id="slug" className="field" {...register("slug")} />
           <FieldError message={errors.slug?.message} />
         </div>
-        <div>
-          <Label htmlFor="area">Área *</Label>
-          <select id="area" className="field" {...register("area")}>
-            {AREAS.map((a) => <option key={a} value={a}>{AREA_LABEL[a]}</option>)}
-          </select>
-        </div>
+        <input type="hidden" {...register("area")} />
         <div>
           <Label htmlFor="icon">Ícone</Label>
           <select id="icon" className="field" {...register("icon")}>

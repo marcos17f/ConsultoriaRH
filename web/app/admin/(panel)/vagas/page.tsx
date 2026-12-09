@@ -7,18 +7,19 @@ import { useForm } from "react-hook-form";
 import { useToast } from "@/components/admin/Toast";
 import { ConfirmDialog, Empty, FieldError, Label, Modal, Skeleton } from "@/components/admin/ui";
 import { ApiError, api } from "@/lib/session";
-import type { Job } from "@/lib/types";
+import { CONTRACT_TYPES, JOB_AREAS, JOB_AREA_LABEL, type Job } from "@/lib/types";
 
 interface Form {
   title: string;
   location: string;
   contractType: string;
+  area: string;
 
   description: string;
   published: boolean;
   sortOrder: number;
 }
-const BLANK: Form = { title: "", location: "", contractType: "", description: "", published: true, sortOrder: 0 };
+const BLANK: Form = { title: "", location: "", contractType: "", area: "", description: "", published: true, sortOrder: 0 };
 
 export default function JobsPage() {
   const toast = useToast();
@@ -29,12 +30,12 @@ export default function JobsPage() {
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<Form>({ defaultValues: BLANK });
 
   useEffect(() => {
-    if (editing) reset(editing === "new" ? BLANK : { title: editing.title, location: editing.location ?? "", contractType: editing.contractType ?? "", description: editing.description, published: editing.published, sortOrder: editing.sortOrder });
+    if (editing) reset(editing === "new" ? BLANK : { title: editing.title, location: editing.location ?? "", contractType: editing.contractType ?? "", area: editing.area ?? "", description: editing.description, published: editing.published, sortOrder: editing.sortOrder });
   }, [editing, reset]);
 
   async function save(v: Form) {
     try {
-      const body = { ...v, location: v.location || null, contractType: v.contractType || null, sortOrder: Number(v.sortOrder) || 0 };
+      const body = { ...v, location: v.location || null, contractType: v.contractType || null, area: v.area || null, sortOrder: Number(v.sortOrder) || 0 };
       if (editing && editing !== "new") await api(`/api/admin/jobs/${editing.id}`, { method: "PUT", body });
       else await api("/api/admin/jobs", { method: "POST", body });
       toast("Vaga salva");
@@ -68,7 +69,7 @@ export default function JobsPage() {
           {data.map((t) => (
             <li key={t.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4">
               <div className="min-w-0 flex-1">
-                <p className="font-semibold">{t.title}{(t.location || t.contractType) && <span className="font-normal text-muted"> · {[t.location, t.contractType].filter(Boolean).join(" · ")}</span>}</p>
+                <p className="font-semibold">{t.title}{(t.area || t.location || t.contractType) && <span className="font-normal text-muted"> · {[t.area && JOB_AREA_LABEL[t.area], t.location, t.contractType].filter(Boolean).join(" · ")}</span>}</p>
                 <p className="truncate text-sm text-muted">{t.description}</p>
               </div>
               <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${t.published ? "bg-brand-100 text-brand-700" : "bg-line text-muted"}`}>{t.published ? "Publicado" : "Rascunho"}</span>
@@ -81,7 +82,11 @@ export default function JobsPage() {
 
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? "Nova vaga" : "Editar vaga"}>
         <form onSubmit={handleSubmit(save)} className="space-y-4">
-<div><Label htmlFor="t-title">Título da vaga</Label><input id="t-title" className="field" {...register("title", { required: "Informe o título" })} /><FieldError message={errors.title?.message} /></div> <div><Label htmlFor="t-loc">Cidade / modalidade</Label><input id="t-loc" className="field" {...register("location")} /></div> <div><Label htmlFor="t-type">Tipo de contrato</Label><input id="t-type" className="field" placeholder="CLT, PJ, temporário..." {...register("contractType")} /></div> <div><Label htmlFor="t-desc">Descrição</Label><textarea id="t-desc" rows={5} maxLength={2000} className="field" {...register("description", { required: "Informe a descrição" })} /><FieldError message={errors.description?.message} /></div>
+<div><Label htmlFor="t-title">Título da vaga</Label><input id="t-title" className="field" {...register("title", { required: "Informe o título" })} /><FieldError message={errors.title?.message} /></div> <div><Label htmlFor="t-loc">Cidade / modalidade</Label><input id="t-loc" className="field" {...register("location")} /></div> <div><Label htmlFor="t-type">Tipo de contrato</Label><select id="t-type" className="field" {...register("contractType")}>
+            <option value="">Não informado</option>
+            {editing && editing !== "new" && editing.contractType && !(CONTRACT_TYPES as readonly string[]).includes(editing.contractType) && <option value={editing.contractType}>{editing.contractType}</option>}
+            {CONTRACT_TYPES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select></div> <div><Label htmlFor="t-area">Área</Label><select id="t-area" className="field" {...register("area")}><option value="">Não informada</option>{JOB_AREAS.map((a) => <option key={a} value={a}>{JOB_AREA_LABEL[a]}</option>)}</select></div> <div><Label htmlFor="t-desc">Descrição</Label><textarea id="t-desc" rows={5} maxLength={2000} className="field" {...register("description", { required: "Informe a descrição" })} /><FieldError message={errors.description?.message} /></div>
           <div><Label htmlFor="t-order">Ordem</Label><input id="t-order" type="number" className="field" {...register("sortOrder")} /></div>
           <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" className="size-5 accent-brand-600" {...register("published")} /> Publicado no site</label>
           <div className="flex justify-end gap-2">

@@ -6,10 +6,10 @@ import { useForm } from "react-hook-form";
 import { RequireAdmin } from "@/components/admin/AuthProvider";
 import { useToast } from "@/components/admin/Toast";
 import { Label, Skeleton } from "@/components/admin/ui";
-import { api } from "@/lib/session";
+import { ApiError, api } from "@/lib/session";
 import type { SettingKey, Settings } from "@/lib/types";
 
-type Field = { key: SettingKey; label: string; long?: boolean };
+type Field = { key: SettingKey; label: string; long?: boolean; upload?: boolean };
 const GROUPS: { title: string; fields: Field[] }[] = [
   { title: "Marca", fields: [{ key: "brand_name", label: "Nome da marca" }, { key: "owner_name", label: "Nome do responsável" }, { key: "tagline", label: "Frase de efeito" }] },
   {
@@ -42,7 +42,7 @@ const GROUPS: { title: string; fields: Field[] }[] = [
     fields: [
       { key: "default_seo_title", label: "Título padrão para buscadores" },
       { key: "default_seo_description", label: "Descrição padrão para buscadores" },
-      { key: "og_image_url", label: "Imagem de compartilhamento (URL, 1200x630)" },
+      { key: "og_image_url", label: "Imagem de compartilhamento (URL ou envio, 1200x630)", upload: true },
       { key: "instagram", label: "Instagram (URL)" },
       { key: "linkedin", label: "LinkedIn (URL)" },
     ],
@@ -52,7 +52,7 @@ const GROUPS: { title: string; fields: Field[] }[] = [
 function Group({ title, fields, values }: { title: string; fields: Field[]; values: Settings }) {
   const toast = useToast();
   const qc = useQueryClient();
-  const { register, handleSubmit, reset, formState: { isSubmitting, isDirty } } = useForm<Record<string, string>>({ defaultValues: values });
+  const { register, handleSubmit, reset, setValue, formState: { isSubmitting, isDirty } } = useForm<Record<string, string>>({ defaultValues: values });
   useEffect(() => reset(values), [values, reset]);
 
   async function save(v: Record<string, string>) {
@@ -66,6 +66,19 @@ function Group({ title, fields, values }: { title: string; fields: Field[]; valu
     }
   }
 
+  async function upload(key: string, file: File | undefined) {
+    if (!file) return;
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const { url } = await api<{ url: string }>("/api/admin/uploads", { method: "POST", body });
+      setValue(key, url, { shouldDirty: true });
+      toast("Imagem enviada. Clique em Salvar");
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : "Não foi possível enviar a imagem", "error");
+    }
+  }
+
   return (
     <form onSubmit={handleSubmit(save)} className="space-y-4 rounded-card border border-line bg-white p-6">
       <h2 className="text-lg font-bold">{title}</h2>
@@ -73,6 +86,7 @@ function Group({ title, fields, values }: { title: string; fields: Field[]; valu
         <div key={f.key}>
           <Label htmlFor={f.key}>{f.label}</Label>
           {f.long ? <textarea id={f.key} rows={5} className="field" {...register(f.key)} /> : <input id={f.key} className="field" {...register(f.key)} />}
+          {f.upload && <input type="file" accept="image/jpeg,image/png,image/webp" aria-label={`Enviar imagem para ${f.label}`} className="mt-2 text-sm" onChange={(e) => upload(f.key, e.target.files?.[0])} />}
         </div>
       ))}
       <button type="submit" disabled={isSubmitting || !isDirty} className="btn btn-primary !py-2">Salvar</button>
