@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { BuscaVagas } from "@/components/BuscaVagas";
+import { JobCard } from "@/components/JobCard";
 import { CurriculoForm } from "@/components/CurriculoForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { getJobs, getSettings } from "@/lib/api";
 import { whatsappUrl } from "@/lib/site";
-import { JOB_AREA_LABEL } from "@/lib/types";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
@@ -33,18 +33,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       {jobs.length === 0 ? (
         <p className="mt-10 rounded-card bg-surface p-8 text-muted">{all.length ? "Nenhuma vaga encontrada para essa busca. Tente outros termos." : "No momento não há vagas abertas. Envie seu currículo no formulário abaixo e avisaremos quando surgir uma oportunidade."}</p>
       ) : (
-        <ul className="mt-10 grid gap-6 md:grid-cols-2">
+        <ul className="mt-10 grid gap-x-6 gap-y-4 rounded-[2rem] bg-surface p-6 md:grid-cols-2 md:p-10">
           {jobs.map((j) => (
-            <li key={j.id} className="flex flex-col rounded-card border border-line bg-white p-7">
-              <h2 className="text-xl font-extrabold text-brand-600">{j.title}</h2>
-              {(j.area || j.location || j.contractType) && <p className="mt-1 text-sm font-semibold text-accent-600">{[j.area && JOB_AREA_LABEL[j.area], j.location, j.contractType].filter(Boolean).join(" · ")}</p>}
-              <p className="mt-3 flex-1 whitespace-pre-line text-muted">{j.description}</p>
-              {hasWa && (
-                <WhatsAppLink href={whatsappUrl(s, `Olá! Gostaria de me candidatar à vaga: ${j.title}.`)} className="btn btn-accent mt-6 self-start !rounded-xl">
-                  Candidatar-se
-                </WhatsAppLink>
-              )}
-            </li>
+            <JobCard key={j.id} job={j} href={hasWa ? whatsappUrl(s, `Olá! Gostaria de me candidatar à vaga: ${j.title}.`) : undefined} />
           ))}
         </ul>
       )}
