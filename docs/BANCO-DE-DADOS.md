@@ -11,6 +11,7 @@ PostgreSQL 16. O schema é controlado só pelo Flyway (`ddl-auto: none`). Migra�
 | V3 | `V3__jobs.sql` | Tabela `jobs` (vagas abertas) |
 | V4 | `V4__textos_institucionais.sql` | Textos de Quem somos, valores e resumo da home, além de WhatsApp, Instagram e LinkedIn oficiais |
 | V5 | `V5__servicos_recrutamento.sql` | Remove o serviço de exemplo e cadastra os 6 serviços de Recrutamento e Seleção |
+| V6 | `V6__vagas_area_e_candidatos.sql` | Coluna `area` em `jobs` e tabela `candidates` (banco de talentos) |
 
 Atenção: V4 e V5 **sobrescrevem** valores já editados no painel para esses campos e serviços. Em ambientes com conteúdo próprio, revisar antes de aplicar.
 
@@ -25,6 +26,10 @@ Atenção: V4 e V5 **sobrescrevem** valores já editados no painel para esses ca
 | `description` | VARCHAR(2000) | Obrigatório |
 | `published` | BOOLEAN | Padrão `false` |
 | `sort_order` | INT | Ordem de exibição |
+
+## Tabela `candidates`
+
+Nome, e-mail, telefone, cidade, área, vaga (opcional), mensagem, status (`NEW`, `REVIEWING`, `ARCHIVED`), consentimento LGPD e hash do IP. O PDF fica em `<UPLOAD_DIR>/curriculos` (dentro do volume de uploads), com a rota pública `/uploads/curriculos/**` bloqueada; só o painel autenticado baixa. Excluir o candidato apaga também o arquivo. O backup do volume de uploads cobre os currículos.
 
 ## Configurações do site
 

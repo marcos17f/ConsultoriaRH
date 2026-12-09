@@ -3,6 +3,7 @@ package br.com.consultoria.api.job;
 import br.com.consultoria.api.common.ApiException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
@@ -11,15 +12,16 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 public class JobController {
-    public record Dto(UUID id, String title, String location, String contractType, String description,
+    public record Dto(UUID id, String title, String location, String contractType, String area, String description,
                       boolean published, int sortOrder) {
         static Dto from(Job j) {
-            return new Dto(j.id, j.title, j.location, j.contractType, j.description, j.published, j.sortOrder);
+            return new Dto(j.id, j.title, j.location, j.contractType, j.area, j.description, j.published, j.sortOrder);
         }
     }
 
     public record Save(@NotBlank @Size(max = 160) String title, @Size(max = 120) String location,
-                       @Size(max = 60) String contractType, @NotBlank @Size(max = 2000) String description,
+                       @Size(max = 60) String contractType,
+                       @Pattern(regexp = "ADMINISTRATIVA|OPERACIONAL") String area, @NotBlank @Size(max = 2000) String description,
                        boolean published, int sortOrder) {}
 
     private final JobRepository repo;
@@ -60,6 +62,7 @@ public class JobController {
         j.title = r.title();
         j.location = r.location();
         j.contractType = r.contractType();
+        j.area = r.area();
         j.description = r.description();
         j.published = r.published();
         j.sortOrder = r.sortOrder();

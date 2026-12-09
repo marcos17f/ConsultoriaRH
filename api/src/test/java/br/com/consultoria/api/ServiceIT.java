@@ -57,7 +57,7 @@ class ServiceIT extends AbstractIT {
     void slugDuplicadoRetorna409ESlugInvalidoRetorna400() throws Exception {
         String admin = bearer(adminToken());
         mvc.perform(post("/api/admin/services").header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
-                .content(body("consultoria-de-rh", "Duplicado"))).andExpect(status().isConflict());
+                .content(body("recrutamento-e-selecao", "Duplicado"))).andExpect(status().isConflict());
         mvc.perform(post("/api/admin/services").header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
                 .content(body("Slug Inválido", "X"))).andExpect(status().isBadRequest());
     }

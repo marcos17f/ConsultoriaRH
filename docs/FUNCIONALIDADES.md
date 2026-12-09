@@ -9,7 +9,7 @@ O site da **Integra Soluções** apresenta a consultoria de Recrutamento e Sele�
 | `/` | Início | Destaque comercial, 6 serviços, busca de vagas, como funciona, diferenciais, resumo de Quem somos, contato para empresas e candidatos |
 | `/servicos` | Soluções | Lista dos serviços com botão "Solicitar uma proposta comercial" |
 | `/servicos/[slug]` | Serviço | Detalhe do serviço, benefícios e formulário de contato |
-| `/vagas` | Vagas abertas | Vagas publicadas, busca por texto e filtro por tipo de contrato; "Candidatar-se" abre o WhatsApp com o nome da vaga |
+| `/vagas` | Vagas abertas | Vagas publicadas, busca por texto e filtros por tipo de contrato e área; formulário "Envie seu currículo" (PDF até 2 MB, aceite LGPD); "Candidatar-se" abre o WhatsApp com o nome da vaga |
 | `/sobre` | Quem somos | História e valores da empresa |
 | `/contato` | Contato | Formulário de proposta com aceite LGPD |
 | `/privacidade` | Política de privacidade | Texto editável no painel |
@@ -40,10 +40,11 @@ O site continua abrindo se a API estiver fora do ar: serviços, textos instituci
 
 | Área | Função |
 |---|---|
-| Dashboard | Gráficos de contatos por período, origem e serviço |
+| Dashboard | Gráficos de contatos por período, origem e serviço; vagas publicadas e currículos por área |
 | Leads | Contatos recebidos, status, anotações e exportação |
 | Serviços | Criar, editar, ordenar e publicar serviços |
 | Vagas | Criar, editar e publicar vagas |
+| Currículos | Banco de talentos: PDFs recebidos em `/vagas`, status e exclusão (LGPD) |
 | Depoimentos | Depoimentos exibidos na home |
 | Configurações | Marca, textos, contatos, redes, WhatsApp e SEO (somente administrador) |
 | Usuários | Acesso ao painel (somente administrador) |

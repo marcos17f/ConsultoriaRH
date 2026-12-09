@@ -20,7 +20,8 @@ public class DashboardController {
     record Count(String name, long count) {}
     record Day(LocalDate date, long count) {}
     record Dashboard(long total, Map<LeadStatus, Long> byStatus, List<Day> daily, List<Count> bySource,
-                     List<Count> byService, double conversionRate) {}
+                     List<Count> byService, double conversionRate, long candidates,
+                     List<Count> candidatesByArea, long jobsPublished) {}
 
     private static final String BASE = " from leads l where l.created_at >= ? and l.created_at < ? ";
     private final JdbcTemplate jdbc;
@@ -58,6 +59,11 @@ public class DashboardController {
                 (rs, i) -> new Count(rs.getString(1), rs.getLong(2)), a, b);
 
         double conversion = total == 0 ? 0 : (double) byStatus.get(LeadStatus.WON) / total;
-        return new Dashboard(total, byStatus, daily, bySource, byService, conversion);
+        long candidates = jdbc.queryForObject("select count(*) from candidates where created_at >= ? and created_at < ?", Long.class, a, b);
+        List<Count> candidatesByArea = jdbc.query("select coalesce(area, 'NAO_INFORMADA'), count(*) from candidates"
+                + " where created_at >= ? and created_at < ? group by 1 order by 2 desc",
+                (rs, i) -> new Count(rs.getString(1), rs.getLong(2)), a, b);
+        long jobsPublished = jdbc.queryForObject("select count(*) from jobs where published", Long.class);
+        return new Dashboard(total, byStatus, daily, bySource, byService, conversion, candidates, candidatesByArea, jobsPublished);
     }
 }

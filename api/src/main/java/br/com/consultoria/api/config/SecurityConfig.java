@@ -31,6 +31,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .headers(h -> h.referrerPolicy(r -> r.policy(ReferrerPolicy.NO_REFERRER)))
             .authorizeHttpRequests(a -> a
+                .requestMatchers("/uploads/curriculos/**").denyAll() // currículos nunca saem pela rota pública
                 .requestMatchers("/api/public/**", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout",
                         "/api/auth/forgot-password", "/api/auth/reset-password", "/actuator/health",
                         "/uploads/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()

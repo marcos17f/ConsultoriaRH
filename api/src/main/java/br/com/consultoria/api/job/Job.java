@@ -15,6 +15,7 @@ public class Job {
     public String title;
     public String location;
     public String contractType;
+    public String area;
     public String description;
     public boolean published;
     public int sortOrder;
