@@ -5,7 +5,7 @@ import { FileText, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/components/admin/Toast";
 import { ConfirmDialog, Empty, Skeleton } from "@/components/admin/ui";
-import { api, apiRaw } from "@/lib/session";
+import { ApiError, api, apiRaw } from "@/lib/session";
 import { CANDIDATE_STATUS_LABEL, JOB_AREA_LABEL, type Candidate, type CandidateStatus, type Page } from "@/lib/types";
 
 const STATUSES = Object.keys(CANDIDATE_STATUS_LABEL) as CandidateStatus[];
@@ -34,9 +34,13 @@ export default function CandidatesPage() {
   async function openResume(c: Candidate) {
     try {
       const blob = await (await apiRaw(`/api/admin/candidates/${c.id}/resume`)).blob();
-      window.open(URL.createObjectURL(blob), "_blank", "noopener");
-    } catch {
-      toast("Não foi possível abrir o currículo", "error");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `curriculo-${c.name.replace(/[^\p{L}\p{N}]+/gu, "-")}.pdf`; // baixa em vez de abrir: sem popup bloqueado nem PDF renderizado no painel
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (e) {
+      toast(e instanceof ApiError && e.status === 404 ? "O arquivo deste currículo não foi encontrado" : "Não foi possível baixar o currículo", "error");
     }
   }
 
@@ -83,7 +87,7 @@ export default function CandidatesPage() {
                 <select aria-label={`Status de ${c.name}`} className="field !w-auto !py-1.5 text-sm" value={c.status} onChange={(e) => setCandidateStatus.mutate({ id: c.id, status: e.target.value as CandidateStatus })}>
                   {STATUSES.map((s) => <option key={s} value={s}>{CANDIDATE_STATUS_LABEL[s]}</option>)}
                 </select>
-                <button type="button" onClick={() => openResume(c)} className="btn btn-outline !gap-1.5 !px-4 !py-1.5 text-sm"><FileText className="size-4" aria-hidden="true" /> Currículo</button>
+                <button type="button" onClick={() => openResume(c)} className="btn btn-outline !gap-1.5 !px-4 !py-1.5 text-sm"><FileText className="size-4" aria-hidden="true" /> Baixar PDF</button>
                 <button type="button" aria-label={`Excluir ${c.name}`} onClick={() => setToDelete(c)} className="grid size-9 place-items-center rounded-lg text-[#b42318] hover:bg-[#fef3f2]"><Trash2 className="size-4" /></button>
               </li>
             ))}

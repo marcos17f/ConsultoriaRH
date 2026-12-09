@@ -8,4 +8,6 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
     List<Job> findByPublishedTrueOrderBySortOrderAsc();
 
     List<Job> findAllByOrderBySortOrderAsc();
+
+    boolean existsByIdAndPublishedTrue(UUID id);
 }

@@ -32,6 +32,7 @@ import org.springframework.web.multipart.MultipartFile;
 /** Banco de talentos: currículos em PDF enviados pelo site, com consentimento LGPD. */
 @RestController
 public class CandidateController {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CandidateController.class);
     private static final long MAX = 2L * 1024 * 1024;
 
     public record Row(UUID id, String name, String email, String phone, String city, String area, UUID jobId,
@@ -80,14 +81,13 @@ public class CandidateController {
         }
         if (resume.isEmpty() || resume.getSize() > MAX) throw new ApiException(HttpStatus.BAD_REQUEST, "Currículo vazio ou maior que 2 MB");
         byte[] b = resume.getBytes();
-        if (b.length < 5 || b[0] != '%' || b[1] != 'P' || b[2] != 'D' || b[3] != 'F' || b[4] != '-') { // valida pelo conteúdo
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Envie o currículo em PDF");
-        }
-        if (jobId != null && !jobs.existsById(jobId)) throw new ApiException(HttpStatus.BAD_REQUEST, "Vaga inválida");
+        if (!looksLikePdf(b)) throw new ApiException(HttpStatus.BAD_REQUEST, "Envie o currículo em PDF válido, sem scripts ou anexos");
+        if (jobId != null && !jobs.existsByIdAndPublishedTrue(jobId)) throw new ApiException(HttpStatus.BAD_REQUEST, "Vaga inválida");
 
         Files.createDirectories(dir());
         String file = UUID.randomUUID() + ".pdf"; // nome gerado: ignora o nome enviado pelo cliente
-        Files.write(dir().resolve(file), b);
+        Path target = dir().resolve(file);
+        Files.write(target, b);
         var c = new Candidate();
         c.name = name.strip();
         c.email = email.strip();
@@ -100,16 +100,22 @@ public class CandidateController {
         c.consent = true;
         c.consentAt = Instant.now();
         c.ipHash = Hashing.sha256(props.ipHashSalt() + ip); // nunca o IP cru
-        repo.save(c);
+        try {
+            repo.save(c);
+        } catch (RuntimeException e) {
+            Files.deleteIfExists(target); // sem linha no banco, o PDF seria um dado pessoal órfão
+            throw e;
+        }
     }
 
     @GetMapping("/api/admin/candidates")
     Page<Row> list(@RequestParam(required = false) Candidate.Status status,
                    @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        var titles = new HashMap<UUID, String>();
-        jobs.findAll().forEach(j -> titles.put(j.id, j.title));
         var page = status == null ? repo.findAll(pageable)
                 : repo.findAll((root, q, cb) -> cb.equal(root.get("status"), status), pageable);
+        var titles = new HashMap<UUID, String>();
+        jobs.findAllById(page.stream().map(c -> c.jobId).filter(java.util.Objects::nonNull).distinct().toList())
+                .forEach(j -> titles.put(j.id, j.title));
         return page.map(c -> new Row(c.id, c.name, c.email, c.phone, c.city, c.area, c.jobId, titles.get(c.jobId),
                 c.message, c.status, c.consentAt, c.createdAt));
     }
@@ -117,10 +123,13 @@ public class CandidateController {
     @GetMapping("/api/admin/candidates/{id}/resume")
     ResponseEntity<byte[]> resume(@PathVariable UUID id) throws IOException {
         var c = find(id);
+        Path file = dir().resolve(c.resumeFile);
+        if (!Files.isRegularFile(file)) throw ApiException.notFound("Arquivo do currículo");
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"curriculo.pdf\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"curriculo.pdf\"") // nunca abre no navegador
                 .header("X-Content-Type-Options", "nosniff")
-                .body(Files.readAllBytes(dir().resolve(c.resumeFile)));
+                .header("Content-Security-Policy", "default-src 'none'; sandbox")
+                .body(Files.readAllBytes(file));
     }
 
     @PatchMapping("/api/admin/candidates/{id}/status")
@@ -134,16 +143,30 @@ public class CandidateController {
 
     @DeleteMapping("/api/admin/candidates/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Transactional
-    void delete(@PathVariable UUID id, Authentication a) throws IOException {
+    void delete(@PathVariable UUID id, Authentication a) {
         var c = find(id);
         audit.log(UUID.fromString(a.getName()), "CANDIDATE_DELETE", "candidate", id, null); // LGPD: exclusão a pedido do titular
-        repo.delete(c);
-        Files.deleteIfExists(dir().resolve(c.resumeFile));
+        repo.delete(c); // confirma no banco primeiro; o arquivo só sai depois, para nunca ficar linha sem PDF
+        try {
+            Files.deleteIfExists(dir().resolve(c.resumeFile));
+        } catch (IOException e) {
+            log.error("Candidato {} excluído, mas o PDF {} não foi removido: apague manualmente", id, c.resumeFile, e);
+        }
     }
 
     private Candidate find(UUID id) {
         return repo.findById(id).orElseThrow(() -> ApiException.notFound("Candidato"));
+    }
+
+    /** Valida pelo conteúdo: assinatura no início, %%EOF no fim e sem JavaScript, ações de lançamento ou anexos. */
+    static boolean looksLikePdf(byte[] b) {
+        if (b.length < 8 || b[0] != '%' || b[1] != 'P' || b[2] != 'D' || b[3] != 'F' || b[4] != '-') return false;
+        String text = new String(b, java.nio.charset.StandardCharsets.ISO_8859_1);
+        if (!text.substring(Math.max(0, text.length() - 1024)).contains("%%EOF")) return false;
+        for (String bad : new String[] {"/JavaScript", "/JS", "/Launch", "/EmbeddedFile", "/RichMedia", "/SubmitForm"}) {
+            if (text.contains(bad)) return false;
+        }
+        return true;
     }
 
     private static String trim(String s, int max) {
