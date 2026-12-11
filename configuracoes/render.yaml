@@ -13,11 +13,17 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
       - key: FORWARD_HEADERS
-        value: framework
+        value: native
       - key: COOKIE_SECURE
         value: "true"
       - key: UPLOAD_DIR
         value: /app/uploads
+      - key: RESUME_DIR
+        value: /app/private/curriculos
+      - key: MAIL_AUTH
+        value: "true"
+      - key: MAIL_STARTTLS
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
       - key: IP_HASH_SALT
