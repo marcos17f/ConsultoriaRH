@@ -1,4 +1,13 @@
 # Perfil dev: valores de conveniência (nunca usar em produção).
+spring:
+  mail:
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_AUTH:false}
+          starttls:
+            enable: ${MAIL_STARTTLS:false}
+
 springdoc:
   api-docs:
     enabled: true
@@ -10,6 +19,6 @@ app:
   jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
   admin-email: ${ADMIN_EMAIL:admin@consultoria.local}
   admin-password: ${ADMIN_PASSWORD:admin12345}
-  ip-hash-salt: ${IP_HASH_SALT:dev-salt}
+  ip-hash-salt: ${IP_HASH_SALT:dev-salt-only-local-0123456789}
   lead-notify-to: ${LEAD_NOTIFY_TO:juan@consultoria.local}
   cookie-secure: ${COOKIE_SECURE:false}

@@ -1,8 +1,18 @@
+spring:
+  mail:
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
 app:
   jwt-secret: test-secret-test-secret-test-secret-0123456789
   admin-email: admin@test.local
   admin-password: admin12345
-  ip-hash-salt: test-salt
+  ip-hash-salt: test-salt-0123456789
   lead-notify-to: juan@test.local
   cookie-secure: false
   upload-dir: target/test-uploads
+  resume-dir: target/test-resumes

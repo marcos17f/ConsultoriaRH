@@ -30,19 +30,21 @@ public class UploadController {
     @ResponseStatus(HttpStatus.CREATED)
     Map<String, String> upload(@RequestParam("file") MultipartFile file) throws IOException {
         if (file.isEmpty() || file.getSize() > MAX) throw new ApiException(HttpStatus.BAD_REQUEST, "Arquivo vazio ou maior que 2 MB");
-        String ext = extensionByContent(file.getBytes());
+        byte[] bytes = file.getBytes();
+        String ext = extensionByContent(bytes);
         if (ext == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Use imagem JPEG, PNG ou WebP");
-        Path dir = Path.of(props.uploadDir()).toAbsolutePath();
+        Path dir = Path.of(props.uploadDir()).toAbsolutePath().normalize();
         Files.createDirectories(dir);
         String name = UUID.randomUUID() + "." + ext; // nome gerado: ignora o nome enviado pelo cliente
-        Files.write(dir.resolve(name), file.getBytes());
+        Files.write(dir.resolve(name), bytes);
         return Map.of("url", props.publicBaseUrl() + "/uploads/" + name);
     }
 
-    /** Valida pelo conteúdo (assinatura do arquivo), não pelo Content-Type informado. */
+    /** Valida pelo conteúdo (assinatura completa do arquivo), não pelo Content-Type informado. */
     static String extensionByContent(byte[] b) {
         if (b.length > 12 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) return "jpg";
-        if (b.length > 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G') return "png";
+        if (b.length > 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G'
+                && b[4] == 0x0D && b[5] == 0x0A && b[6] == 0x1A && b[7] == 0x0A) return "png";
         if (b.length > 12 && new String(b, 0, 4, StandardCharsets.US_ASCII).equals("RIFF")
                 && new String(b, 8, 4, StandardCharsets.US_ASCII).equals("WEBP")) return "webp";
         return null;

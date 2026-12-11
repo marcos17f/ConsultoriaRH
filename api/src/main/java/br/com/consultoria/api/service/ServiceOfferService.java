@@ -2,6 +2,8 @@ package br.com.consultoria.api.service;
 
 import br.com.consultoria.api.audit.AuditService;
 import br.com.consultoria.api.common.ApiException;
+import br.com.consultoria.api.settings.SettingsService;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -40,6 +42,7 @@ public class ServiceOfferService {
 
     @Transactional
     public ServiceDto create(ServiceDto.Save r) {
+        validateCoverUrl(r.coverImageUrl());
         checkSlug(r.slug(), null);
         var s = new ServiceOffer();
         s.sortOrder = repo.maxSortOrder() + 1;
@@ -48,19 +51,28 @@ public class ServiceOfferService {
 
     @Transactional
     public ServiceDto update(UUID id, ServiceDto.Save r) {
+        validateCoverUrl(r.coverImageUrl());
         var s = find(id);
         checkSlug(r.slug(), id);
         return ServiceDto.from(apply(s, r));
     }
 
-    public void delete(UUID id) {
-        repo.delete(find(id));
+    @Transactional
+    public void delete(UUID id, UUID userId) {
+        var s = find(id);
+        audit.log(userId, "SERVICE_DELETED", "service", id, s.slug);
+        repo.delete(s);
     }
 
     @Transactional
     public void reorder(List<UUID> ids) {
+        if (ids == null || ids.isEmpty() || ids.stream().anyMatch(java.util.Objects::isNull)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Lista de serviços inválida");
+        }
         Map<UUID, ServiceOffer> byId = repo.findAllById(ids).stream().collect(Collectors.toMap(s -> s.id, Function.identity()));
-        if (byId.size() != ids.size()) throw new ApiException(HttpStatus.BAD_REQUEST, "Lista de serviços inválida");
+        if (byId.size() != ids.size() || byId.size() != repo.count()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Lista de serviços inválida");
+        }
         for (int i = 0; i < ids.size(); i++) byId.get(ids.get(i)).sortOrder = i;
     }
 
@@ -82,15 +94,23 @@ public class ServiceOfferService {
         });
     }
 
+    private static void validateCoverUrl(String url) {
+        if (url == null || url.isBlank()) return;
+        String clean = url.strip();
+        if (!clean.startsWith("/uploads/") && !SettingsService.isHttpUrl(clean)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "URL de imagem de capa inválida");
+        }
+    }
+
     private static ServiceOffer apply(ServiceOffer s, ServiceDto.Save r) {
         s.slug = r.slug();
         s.area = r.area();
         s.title = r.title();
         s.summary = r.summary();
         s.description = r.description() == null ? "" : r.description();
-        s.benefits = r.benefits() == null ? List.of() : r.benefits();
+        s.benefits = r.benefits() == null ? new ArrayList<>() : new ArrayList<>(r.benefits());
         s.icon = r.icon();
-        s.coverImageUrl = r.coverImageUrl();
+        s.coverImageUrl = r.coverImageUrl() == null || r.coverImageUrl().isBlank() ? null : r.coverImageUrl().strip();
         s.seoTitle = r.seoTitle();
         s.seoDescription = r.seoDescription();
         return s;

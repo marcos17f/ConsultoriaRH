@@ -14,7 +14,7 @@ public record UserDto(UUID id, String name, String email, Role role, boolean act
     public record Create(@NotBlank @Size(max = 120) String name, @NotBlank @Email @Size(max = 255) String email,
                          @NotBlank @Size(min = 8, max = 72) String password, @NotNull Role role) {}
 
-    public record Update(@NotBlank @Size(max = 120) String name, @NotNull Role role, boolean active) {}
+    public record Update(@NotBlank @Size(max = 120) String name, @NotNull Role role, @NotNull Boolean active) {}
 
     public record Password(@NotBlank @Size(min = 8, max = 72) String password) {}
 }

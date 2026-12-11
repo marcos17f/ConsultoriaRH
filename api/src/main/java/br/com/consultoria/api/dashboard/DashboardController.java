@@ -1,22 +1,27 @@
 package br.com.consultoria.api.dashboard;
 
+import br.com.consultoria.api.common.ApiException;
 import br.com.consultoria.api.lead.LeadService;
 import br.com.consultoria.api.lead.LeadStatus;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class DashboardController {
+    static final long MAX_RANGE_DAYS = 366;
+
     record Count(String name, long count) {}
     record Day(LocalDate date, long count) {}
     record Dashboard(long total, Map<LeadStatus, Long> byStatus, List<Day> daily, List<Count> bySource,
@@ -30,11 +35,22 @@ public class DashboardController {
         this.jdbc = jdbc;
     }
 
+    static void validateRange(LocalDate start, LocalDate end) {
+        if (start.isAfter(end)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Data inicial não pode ser posterior à data final");
+        }
+        if (ChronoUnit.DAYS.between(start, end) > MAX_RANGE_DAYS) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "O período máximo permitido é de 1 ano");
+        }
+    }
+
     @GetMapping("/api/admin/dashboard")
+    @Transactional(readOnly = true)
     Dashboard get(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         LocalDate end = to != null ? to : LocalDate.now(LeadService.ZONE);
         LocalDate start = from != null ? from : end.minusDays(29);
+        validateRange(start, end);
         OffsetDateTime a = start.atStartOfDay(LeadService.ZONE).toOffsetDateTime();
         OffsetDateTime b = end.plusDays(1).atStartOfDay(LeadService.ZONE).toOffsetDateTime();
 
@@ -47,7 +63,7 @@ public class DashboardController {
 
         Map<LocalDate, Long> perDay = new java.util.HashMap<>();
         jdbc.query("select (l.created_at at time zone 'America/Sao_Paulo')::date d, count(*)" + BASE + "group by d",
-                rs -> { perDay.put(rs.getDate(1).toLocalDate(), rs.getLong(2)); }, a, b);
+                rs -> { perDay.put(rs.getObject(1, LocalDate.class), rs.getLong(2)); }, a, b);
         List<Day> daily = new ArrayList<>();
         for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) daily.add(new Day(d, perDay.getOrDefault(d, 0L)));
 
@@ -59,11 +75,12 @@ public class DashboardController {
                 (rs, i) -> new Count(rs.getString(1), rs.getLong(2)), a, b);
 
         double conversion = total == 0 ? 0 : (double) byStatus.get(LeadStatus.WON) / total;
-        long candidates = jdbc.queryForObject("select count(*) from candidates where created_at >= ? and created_at < ?", Long.class, a, b);
         List<Count> candidatesByArea = jdbc.query("select coalesce(area, 'NAO_INFORMADA'), count(*) from candidates"
                 + " where created_at >= ? and created_at < ? group by 1 order by 2 desc",
                 (rs, i) -> new Count(rs.getString(1), rs.getLong(2)), a, b);
-        long jobsPublished = jdbc.queryForObject("select count(*) from jobs where published", Long.class);
-        return new Dashboard(total, byStatus, daily, bySource, byService, conversion, candidates, candidatesByArea, jobsPublished);
+        long candidates = candidatesByArea.stream().mapToLong(Count::count).sum();
+        Long published = jdbc.queryForObject("select count(*) from jobs where published", Long.class);
+        return new Dashboard(total, byStatus, daily, bySource, byService, conversion, candidates,
+                candidatesByArea, published == null ? 0L : published);
     }
 }

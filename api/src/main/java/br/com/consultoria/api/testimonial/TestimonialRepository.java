@@ -5,7 +5,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface TestimonialRepository extends JpaRepository<Testimonial, UUID> {
-    List<Testimonial> findByPublishedTrueOrderBySortOrderAsc();
+    List<Testimonial> findByPublishedTrueOrderBySortOrderAscIdAsc();
 
-    List<Testimonial> findAllByOrderBySortOrderAsc();
+    List<Testimonial> findAllByOrderBySortOrderAscIdAsc();
 }

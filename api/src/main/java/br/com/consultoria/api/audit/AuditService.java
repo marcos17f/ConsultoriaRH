@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class AuditService {
+    private static final int MAX_DETAIL = 255;
     private final AuditRepository repo;
 
     public AuditService(AuditRepository repo) {
@@ -17,7 +18,7 @@ public class AuditService {
         a.action = action;
         a.entity = entity;
         a.entityId = entityId;
-        a.detail = detail;
+        a.detail = detail != null && detail.length() > MAX_DETAIL ? detail.substring(0, MAX_DETAIL) : detail;
         repo.save(a);
     }
 }

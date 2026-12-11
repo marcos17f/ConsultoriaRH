@@ -1,6 +1,7 @@
 package br.com.consultoria.api.common;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
 import java.util.List;
 import org.slf4j.Logger;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /** Resposta de erro padronizada; nunca devolve stack trace nem dados do lead. */
@@ -34,8 +36,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    ResponseEntity<Object> conflict(HttpServletRequest req) {
+    ResponseEntity<Object> conflict(DataIntegrityViolationException e, HttpServletRequest req) {
+        log.warn("Violação de integridade em {}: {}", req.getRequestURI(), e.getMostSpecificCause().getClass().getSimpleName());
         return build(HttpStatus.CONFLICT, "Conflito com dados existentes", req.getRequestURI(), List.of());
+    }
+
+    @ExceptionHandler({ConstraintViolationException.class, MultipartException.class})
+    ResponseEntity<Object> badInput(HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, "Requisição inválida", req.getRequestURI(), List.of());
     }
 
     @ExceptionHandler(org.springframework.data.mapping.PropertyReferenceException.class)
@@ -61,7 +69,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
             HttpStatusCode status, WebRequest request) {
         var s = HttpStatus.valueOf(status.value());
-        return build(s, s.is4xxClientError() ? "Requisição inválida" : "Erro interno", path(request), List.of());
+        if (s.is5xxServerError()) {
+            log.error("Erro interno em {}", path(request), ex);
+        }
+        return ResponseEntity.status(s).headers(headers).body(
+                new ApiError(Instant.now(), s.value(), s.getReasonPhrase(),
+                        s.is4xxClientError() ? "Requisição inválida" : "Erro interno", path(request), List.of()));
     }
 
     private static String path(WebRequest r) {

@@ -48,8 +48,8 @@ public class LeadController {
                                   @RequestParam(required = false) String source,
                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-                                  @RequestParam(required = false) String q) {
-        String csv = service.exportCsv(LeadService.filter(status, serviceId, source, from, to, q));
+                                  @RequestParam(required = false) String q, Authentication a) {
+        String csv = service.exportCsv(LeadService.filter(status, serviceId, source, from, to, q), UUID.fromString(a.getName()));
         return ResponseEntity.ok().contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"leads.csv\"")
                 .body(csv.getBytes(StandardCharsets.UTF_8));

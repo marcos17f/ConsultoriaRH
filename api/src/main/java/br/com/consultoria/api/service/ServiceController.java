@@ -1,13 +1,18 @@
 package br.com.consultoria.api.service;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@Validated
 public class ServiceController {
     private final ServiceOfferService service;
 
@@ -47,19 +52,20 @@ public class ServiceController {
     }
 
     @DeleteMapping("/api/admin/services/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@PathVariable UUID id) {
-        service.delete(id);
+    void delete(@PathVariable UUID id, Authentication a) {
+        service.delete(id, UUID.fromString(a.getName()));
     }
 
     @PatchMapping("/api/admin/services/reorder")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void reorder(@RequestBody List<UUID> ids) {
+    void reorder(@RequestBody @NotEmpty List<@NotNull UUID> ids) {
         service.reorder(ids);
     }
 
     @PatchMapping("/api/admin/services/{id}/publish")
-    ServiceDto publish(@PathVariable UUID id, @RequestBody ServiceDto.Publish r, Authentication a) {
+    ServiceDto publish(@PathVariable UUID id, @Valid @RequestBody ServiceDto.Publish r, Authentication a) {
         return service.publish(id, r.published(), UUID.fromString(a.getName()));
     }
 }

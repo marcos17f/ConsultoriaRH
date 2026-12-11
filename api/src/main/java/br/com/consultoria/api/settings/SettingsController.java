@@ -1,7 +1,9 @@
 package br.com.consultoria.api.settings;
 
 import java.util.Map;
+import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,7 +21,7 @@ public class SettingsController {
 
     @PutMapping("/api/admin/settings")
     @PreAuthorize("hasRole('ADMIN')")
-    Map<String, String> put(@RequestBody Map<String, String> values) {
-        return service.update(values);
+    Map<String, String> put(@RequestBody Map<String, String> values, Authentication a) {
+        return service.update(values, UUID.fromString(a.getName()));
     }
 }

@@ -23,9 +23,9 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
     private static final String COOKIE = "refresh_token";
 
-    record Login(@NotBlank @Email String email, @NotBlank String password) {}
-    record Forgot(@NotBlank @Email String email) {}
-    record Reset(@NotBlank String token, @NotBlank @Size(min = 8, max = 72) String password) {}
+    record Login(@NotBlank @Email @Size(max = 255) String email, @NotBlank @Size(max = 72) String password) {}
+    record Forgot(@NotBlank @Email @Size(max = 255) String email) {}
+    record Reset(@NotBlank @Size(max = 200) String token, @NotBlank @Size(min = 8, max = 72) String password) {}
     record TokenResponse(String accessToken, long expiresIn) {}
 
     private final AuthService auth;
@@ -60,19 +60,19 @@ public class AuthController {
     /** Sempre 202, exista o e-mail ou não (não revela cadastros). */
     @PostMapping("/forgot-password")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    void forgot(@Valid @RequestBody Forgot r) {
-        auth.forgotPassword(r.email());
+    void forgot(@Valid @RequestBody Forgot r, HttpServletRequest req) {
+        auth.forgotPassword(r.email(), req.getRemoteAddr());
     }
 
     @PostMapping("/reset-password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void reset(@Valid @RequestBody Reset r) {
-        auth.resetPassword(r.token(), r.password());
+    void reset(@Valid @RequestBody Reset r, HttpServletRequest req) {
+        auth.resetPassword(r.token(), r.password(), req.getRemoteAddr());
     }
 
     @GetMapping("/me")
     UserDto me(Authentication a) {
-        return users.findById(UUID.fromString(a.getName())).map(UserDto::from)
+        return users.findById(UUID.fromString(a.getName())).filter(u -> u.active).map(UserDto::from)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Sessão inválida"));
     }
 

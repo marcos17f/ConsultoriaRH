@@ -27,5 +27,5 @@ public record ServiceDto(UUID id, String slug, Area area, String title, String s
             @Size(max = 160) String seoTitle,
             @Size(max = 300) String seoDescription) {}
 
-    public record Publish(boolean published) {}
+    public record Publish(@NotNull Boolean published) {}
 }

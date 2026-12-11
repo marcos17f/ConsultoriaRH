@@ -5,9 +5,9 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface JobRepository extends JpaRepository<Job, UUID> {
-    List<Job> findByPublishedTrueOrderBySortOrderAsc();
+    List<Job> findByPublishedTrueOrderBySortOrderAscIdAsc();
 
-    List<Job> findAllByOrderBySortOrderAsc();
+    List<Job> findAllByOrderBySortOrderAscIdAsc();
 
     boolean existsByIdAndPublishedTrue(UUID id);
 }
