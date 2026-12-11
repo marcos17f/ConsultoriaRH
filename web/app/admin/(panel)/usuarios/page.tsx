@@ -68,7 +68,7 @@ function UserDialog({ user, open, onClose }: { user: User | "new" | null; open: 
 export default function UsersPage() {
   const { user: me } = useAuth();
   const [dialog, setDialog] = useState<User | "new" | null>(null);
-  const { data, isLoading } = useQuery({ queryKey: ["users"], enabled: me.role === "ADMIN", queryFn: () => api<User[]>("/api/admin/users") });
+  const { data, isLoading, error } = useQuery({ queryKey: ["users"], enabled: me.role === "ADMIN", queryFn: () => api<User[]>("/api/admin/users") });
 
   return (
     <RequireAdmin>
@@ -77,7 +77,7 @@ export default function UsersPage() {
           <h1 className="text-2xl font-extrabold">Usuários</h1>
           <button type="button" onClick={() => setDialog("new")} className="btn btn-primary !gap-1.5 !py-2"><Plus className="size-4" aria-hidden="true" /> Novo usuário</button>
         </div>
-        {isLoading ? <Skeleton className="h-40" /> : !data?.length ? <Empty title="Nenhum usuário" /> : (
+        {isLoading ? <Skeleton className="h-40" /> : error ? <p role="alert" className="text-[#b42318]">Não foi possível carregar os usuários.</p> : !data?.length ? <Empty title="Nenhum usuário" /> : (
           <div className="overflow-x-auto rounded-card border border-line bg-white">
             <table className="w-full text-sm">
               <thead className="border-b border-line bg-surface"><tr><th scope="col" className="px-4 py-3 text-left font-semibold">Nome</th><th scope="col" className="px-4 py-3 text-left font-semibold">Perfil</th><th scope="col" className="px-4 py-3 text-left font-semibold">Situação</th><th scope="col" className="px-4 py-3"><span className="sr-only">Ações</span></th></tr></thead>

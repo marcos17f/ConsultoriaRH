@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/components/admin/AuthProvider";
 import { useToast } from "@/components/admin/Toast";
 import { ConfirmDialog, Empty, Skeleton } from "@/components/admin/ui";
 import { ApiError, api, apiRaw } from "@/lib/session";
@@ -12,6 +13,7 @@ const STATUSES = Object.keys(CANDIDATE_STATUS_LABEL) as CandidateStatus[];
 const SIZE = 20;
 
 export default function CandidatesPage() {
+  const { user } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
   const [status, setStatus] = useState("");
@@ -34,11 +36,12 @@ export default function CandidatesPage() {
   async function openResume(c: Candidate) {
     try {
       const blob = await (await apiRaw(`/api/admin/candidates/${c.id}/resume`)).blob();
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `curriculo-${c.name.replace(/[^\p{L}\p{N}]+/gu, "-")}.pdf`; // baixa em vez de abrir: sem popup bloqueado nem PDF renderizado no painel
       a.click();
-      URL.revokeObjectURL(a.href);
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (e) {
       toast(e instanceof ApiError && e.status === 404 ? "O arquivo deste currículo não foi encontrado" : "Não foi possível baixar o currículo", "error");
     }
@@ -88,7 +91,9 @@ export default function CandidatesPage() {
                   {STATUSES.map((s) => <option key={s} value={s}>{CANDIDATE_STATUS_LABEL[s]}</option>)}
                 </select>
                 <button type="button" onClick={() => openResume(c)} className="btn btn-outline !gap-1.5 !px-4 !py-1.5 text-sm"><FileText className="size-4" aria-hidden="true" /> Baixar PDF</button>
-                <button type="button" aria-label={`Excluir ${c.name}`} onClick={() => setToDelete(c)} className="grid size-9 place-items-center rounded-lg text-[#b42318] hover:bg-[#fef3f2]"><Trash2 className="size-4" /></button>
+                {user.role === "ADMIN" && (
+                  <button type="button" aria-label={`Excluir ${c.name}`} onClick={() => setToDelete(c)} className="grid size-9 place-items-center rounded-lg text-[#b42318] hover:bg-[#fef3f2]"><Trash2 className="size-4" /></button>
+                )}
               </li>
             ))}
           </ul>

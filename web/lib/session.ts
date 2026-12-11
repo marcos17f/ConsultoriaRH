@@ -3,6 +3,7 @@ import type { ApiErrorBody } from "./types";
 // Access token só em memória (nunca localStorage). A sessão vive no cookie httpOnly de refresh.
 let token: string | null = null;
 let inflight: Promise<string | null> | null = null;
+let epoch = 0;
 
 export class ApiError extends Error {
   constructor(
@@ -15,22 +16,30 @@ export class ApiError extends Error {
 }
 
 export function setToken(t: string | null): void {
+  if (t === null) {
+    epoch += 1;
+    inflight = null;
+  }
   token = t;
 }
 
-/** Fila: chamadas simultâneas compartilham o mesmo refresh (o token rotaciona a cada uso). */
+/** Fila: chamadas simultâneas compartilham o mesmo refresh; logout invalida qualquer refresh em voo. */
 export function refreshToken(): Promise<string | null> {
-  inflight ??= fetch("/api/auth/refresh", { method: "POST" })
+  if (inflight) return inflight;
+  const currentEpoch = epoch;
+  const req = fetch("/api/auth/refresh", { method: "POST" })
     .then(async (r) => (r.ok ? ((await r.json()) as { accessToken: string }).accessToken : null))
     .catch(() => null)
     .then((t) => {
+      if (epoch !== currentEpoch) return null;
       token = t;
       return t;
     })
     .finally(() => {
-      inflight = null;
+      if (inflight === req) inflight = null;
     });
-  return inflight;
+  inflight = req;
+  return req;
 }
 
 interface Options {
@@ -57,11 +66,13 @@ function sessionExpired(): never {
 export async function apiRaw(path: string, opts: Options = {}): Promise<Response> {
   token ??= await refreshToken();
   if (!token) sessionExpired();
-  let res = await send(path, opts, token);
+  const usedToken = token;
+  let res = await send(path, opts, usedToken);
   if (res.status === 401) {
-    token = await refreshToken();
-    if (!token) sessionExpired();
-    res = await send(path, opts, token);
+    // Só dispara refresh se outra requisição concorrente ainda não tiver renovado o token.
+    const nextToken = token && token !== usedToken ? token : await refreshToken();
+    if (!nextToken) sessionExpired();
+    res = await send(path, opts, nextToken);
   }
   if (!res.ok) {
     const b = (await res.json().catch(() => null)) as ApiErrorBody | null;

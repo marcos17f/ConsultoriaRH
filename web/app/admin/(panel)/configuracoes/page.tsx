@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { RequireAdmin } from "@/components/admin/AuthProvider";
+import { RequireAdmin, useAuth } from "@/components/admin/AuthProvider";
 import { useToast } from "@/components/admin/Toast";
 import { Label, Skeleton } from "@/components/admin/ui";
 import { ApiError, api } from "@/lib/session";
@@ -53,16 +53,19 @@ function Group({ title, fields, values }: { title: string; fields: Field[]; valu
   const toast = useToast();
   const qc = useQueryClient();
   const { register, handleSubmit, reset, setValue, formState: { isSubmitting, isDirty } } = useForm<Record<string, string>>({ defaultValues: values });
-  useEffect(() => reset(values), [values, reset]);
+  useEffect(() => {
+    if (!isDirty) reset(values);
+  }, [values, isDirty, reset]);
 
   async function save(v: Record<string, string>) {
     const body = Object.fromEntries(fields.map((f) => [f.key, v[f.key] ?? ""]));
     try {
-      await api("/api/admin/settings", { method: "PUT", body });
+      const updated = await api<Settings>("/api/admin/settings", { method: "PUT", body });
+      reset(updated);
       toast(`${title.split(" (")[0]} salvo`);
-      qc.invalidateQueries({ queryKey: ["settings"] });
-    } catch {
-      toast("Não foi possível salvar", "error");
+      qc.setQueryData(["settings"], updated);
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : "Não foi possível salvar", "error");
     }
   }
 
@@ -95,13 +98,24 @@ function Group({ title, fields, values }: { title: string; fields: Field[]; valu
 }
 
 export default function SettingsPage() {
-  const { data } = useQuery({ queryKey: ["settings"], queryFn: () => api<Settings>("/api/admin/settings") });
+  const { user } = useAuth();
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["settings"],
+    enabled: user.role === "ADMIN",
+    queryFn: () => api<Settings>("/api/admin/settings"),
+  });
   return (
     <RequireAdmin>
       <div className="max-w-3xl space-y-6">
         <h1 className="text-2xl font-extrabold">Configurações do site</h1>
         <p className="text-sm text-muted">As mudanças aparecem no site em até 1 minuto.</p>
-        {!data ? <Skeleton className="h-64" /> : GROUPS.map((g) => <Group key={g.title} {...g} values={data} />)}
+        {error ? (
+          <p role="alert" className="text-[#b42318]">Não foi possível carregar as configurações.</p>
+        ) : isLoading || !data ? (
+          <Skeleton className="h-64" />
+        ) : (
+          GROUPS.map((g) => <Group key={g.title} {...g} values={data} />)
+        )}
       </div>
     </RequireAdmin>
   );

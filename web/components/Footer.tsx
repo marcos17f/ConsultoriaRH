@@ -1,46 +1,41 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Settings } from "@/lib/types";
-import { whatsappUrl } from "@/lib/site";
+import type { Service, Settings } from "@/lib/types";
+import { safeHttpUrl, whatsappUrl } from "@/lib/site";
 
-const COLUMNS = [
-  {
-    title: "Soluções",
-    links: [
-      { href: "/servicos/recrutamento-e-selecao", label: "Recrutamento e Seleção" },
-      { href: "/servicos/triagem-e-analise-de-curriculos", label: "Triagem de Currículos" },
-      { href: "/servicos/entrevistas-e-avaliacao-de-candidatos", label: "Entrevistas e Avaliação" },
-      { href: "/servicos/apresentacao-de-shortlist", label: "Shortlist" },
-      { href: "/servicos/banco-de-talentos", label: "Banco de Talentos" },
-      { href: "/servicos/recrutamento-sob-demanda", label: "Recrutamento Sob Demanda" },
-    ],
-  },
-  {
-    title: "Empresa",
-    links: [
-      { href: "/sobre", label: "Quem somos" },
-      { href: "/#como", label: "Como funciona" },
-      { href: "/vagas", label: "Vagas abertas" },
-    ],
-  },
+const COMPANY_LINKS = [
+  { href: "/sobre", label: "Quem somos" },
+  { href: "/#como", label: "Como funciona" },
+  { href: "/vagas", label: "Vagas abertas" },
+  { href: "/vagas#curriculo", label: "Enviar currículo" },
 ];
 
 const ICON = "size-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.8]";
 
 function Social({ href, label, children }: { href: string; label: string; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid size-9 place-items-center rounded-full border border-white/15 text-white/70 transition hover:border-accent-500 hover:text-accent-500">
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid size-9 place-items-center rounded-full border border-white/20 text-white/80 transition hover:border-accent-500 hover:text-accent-500">
       {children}
     </a>
   );
 }
 
 // Rodapé em painel de vidro sobre grade de pontos (halftone) na cor da marca.
-export function Footer({ settings: s }: { settings: Settings }) {
-  const link = "text-white/65 transition-colors hover:text-accent-500";
+export function Footer({ settings: s, services }: { settings: Settings; services: Service[] }) {
+  const link = "text-white/75 transition-colors hover:text-accent-500";
+  const linkedin = safeHttpUrl(s.linkedin);
+  const instagram = safeHttpUrl(s.instagram);
+  const columns = [
+    {
+      title: "Soluções",
+      links: services.slice(0, 6).map((sv) => ({ href: `/servicos/${sv.slug}`, label: sv.title })),
+    },
+    { title: "Empresa", links: COMPANY_LINKS },
+  ];
+
   return (
-    <footer className="relative overflow-hidden bg-brand-900 px-3 pb-3 pt-24 text-white/80 md:px-4 md:pb-4">
+    <footer className="relative overflow-hidden bg-brand-900 px-3 pb-3 pt-24 text-white/85 md:px-4 md:pb-4">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-100 [background-image:radial-gradient(circle,var(--color-accent-500)_2.4px,transparent_3px)] [background-size:15px_15px] [mask-image:linear-gradient(to_bottom,transparent,black_85%)]"
@@ -49,15 +44,15 @@ export function Footer({ settings: s }: { settings: Settings }) {
         <div className="grid gap-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
             <Image src="/logo-integra.png" alt={s.brand_name} width={1396} height={302} className="h-10 w-auto rounded-lg bg-white px-3 py-2" />
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/65">{s.tagline || "Conectamos talentos às empresas que querem crescer."}</p>
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/75">{s.tagline || "Conectamos talentos às empresas que querem crescer."}</p>
             <div className="mt-6 flex gap-2.5">
-              {s.linkedin && (
-                <Social href={s.linkedin} label="LinkedIn">
+              {linkedin && (
+                <Social href={linkedin} label="LinkedIn">
                   <svg viewBox="0 0 24 24" className={ICON} aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" /></svg>
                 </Social>
               )}
-              {s.instagram && (
-                <Social href={s.instagram} label="Instagram">
+              {instagram && (
+                <Social href={instagram} label="Instagram">
                   <svg viewBox="0 0 24 24" className={ICON} aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg>
                 </Social>
               )}
@@ -67,16 +62,16 @@ export function Footer({ settings: s }: { settings: Settings }) {
                 </Social>
               )}
             </div>
-            <p className="mt-8 text-sm text-white/50">© {new Date().getFullYear()} {s.brand_name}. Todos os direitos reservados.</p>
-            <p className="mt-1 text-sm text-white/50">Desenvolvido por <b className="font-semibold text-white/70">MarcosLab</b></p>
+            <p className="mt-8 text-sm text-white/70">© {new Date().getFullYear()} {s.brand_name}. Todos os direitos reservados.</p>
+            <p className="mt-1 text-sm text-white/70">Desenvolvido por <b className="font-semibold text-white/85">MarcosLab</b></p>
           </div>
 
-          {COLUMNS.map((c) => (
+          {columns.map((c) => (
             <nav key={c.title} aria-label={c.title}>
               <p className="text-sm font-bold text-white">{c.title}</p>
               <ul className="mt-4 space-y-3 text-sm">
                 {c.links.map((l) => (
-                  <li key={l.label}>
+                  <li key={l.href + l.label}>
                     <Link href={l.href} className={link}>{l.label}</Link>
                   </li>
                 ))}

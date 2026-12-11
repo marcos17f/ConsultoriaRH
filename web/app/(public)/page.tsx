@@ -1,4 +1,5 @@
 import { ArrowRight, Compass, HeartHandshake, LineChart, ListChecks, MessagesSquare, ShieldCheck, Target } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BuscaVagas } from "@/components/BuscaVagas";
 import { DeferredContactForm } from "@/components/DeferredContactForm";
@@ -8,6 +9,9 @@ import { getJobs, getServices, getSettings, getTestimonials } from "@/lib/api";
 import { whatsappUrl } from "@/lib/site";
 
 export const revalidate = 60;
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const PROPOSAL_MSG = "Olá! Gostaria de solicitar uma proposta comercial de Recrutamento e Seleção.";
 
@@ -116,9 +120,15 @@ export default async function Home() {
             <p className="text-xl font-extrabold md:text-2xl">Precisa contratar? Fale com a Integra.</p>
             <p className="mt-1 text-white/70">Receba uma proposta comercial sob medida para a sua vaga.</p>
           </div>
-          <WhatsAppLink href={whatsappUrl(s, PROPOSAL_MSG)} className="btn btn-accent shrink-0 !rounded-xl">
-            Solicitar uma proposta comercial
-          </WhatsAppLink>
+          {wa ? (
+            <WhatsAppLink href={whatsappUrl(s, PROPOSAL_MSG)} className="btn btn-accent shrink-0 !rounded-xl">
+              Solicitar uma proposta comercial
+            </WhatsAppLink>
+          ) : (
+            <Link href="/contato" className="btn btn-accent shrink-0 !rounded-xl">
+              Solicitar uma proposta comercial
+            </Link>
+          )}
         </div>
       </section>
 
@@ -131,12 +141,12 @@ export default async function Home() {
         <div className="container-page">
           <p className="text-sm font-bold uppercase tracking-wider text-accent-500">Como funciona</p>
           <h2 id="como-titulo" className="mt-3 text-3xl font-extrabold tracking-tight md:text-5xl">Um processo simples, organizado e transparente</h2>
-          <p className="mt-3 text-white/80">Explicar as etapas ajuda o cliente a entender o método de trabalho.</p>
+          <p className="mt-3 text-white/80">Conduzimos cada etapa com clareza para agilizar a sua contratação com segurança.</p>
           <ol className="mt-14 grid gap-10 md:grid-cols-4">
             {STEPS.map((st, i) => (
               <li key={st.title} className="text-center">
                 <div className="flex items-center">
-                  <span className="mx-auto grid size-16 shrink-0 place-items-center rounded-full bg-accent-500 text-lg font-extrabold text-white md:mx-0">0{i + 1}</span>
+                  <span className="mx-auto grid size-16 shrink-0 place-items-center rounded-full bg-accent-500 text-lg font-extrabold text-ink md:mx-0">0{i + 1}</span>
                   {i < STEPS.length - 1 && <span aria-hidden="true" className="ml-4 hidden h-px flex-1 bg-accent-500 md:block" />}
                 </div>
                 <h3 className="mt-5 text-xl font-bold md:text-left">{st.title}</h3>
@@ -192,7 +202,7 @@ export default async function Home() {
       <section className="container-page py-20" aria-labelledby="contato">
         <p className="text-sm font-bold uppercase tracking-wider text-accent-600">Contato</p>
         <h2 id="contato" className="mt-3 text-3xl font-extrabold tracking-tight md:text-5xl">Sua próxima contratação começa aqui.</h2>
-        <p className="mt-3 text-muted">O próximo passo é claro para cada público.</p>
+        <p className="mt-3 text-muted">Escolha o canal ideal para falar com a nossa equipe.</p>
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <div className="rounded-[2rem] border border-line bg-white p-7 shadow-sm">
             <h3 className="text-2xl font-extrabold text-brand-600">Para empresas</h3>
@@ -201,12 +211,17 @@ export default async function Home() {
           </div>
           <div className="rounded-[2rem] border border-line bg-white p-7 shadow-sm">
             <h3 className="text-2xl font-extrabold text-brand-600">Para candidatos</h3>
-            <p className="mt-2 text-muted">Quer participar dos processos seletivos? Envie seu currículo e acompanhe as oportunidades abertas.</p>
-            {wa && (
-              <WhatsAppLink href={whatsappUrl(s, "Olá! Gostaria de enviar meu currículo para os processos seletivos da Integra Soluções.")} className="btn btn-accent mt-6 !rounded-xl">
+            <p className="mt-2 text-muted">Quer participar dos processos seletivos? Envie seu currículo em PDF e acompanhe as oportunidades abertas.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/vagas#curriculo" className="btn btn-accent !rounded-xl">
                 Enviar currículo
-              </WhatsAppLink>
-            )}
+              </Link>
+              {wa && (
+                <WhatsAppLink href={whatsappUrl(s, "Olá! Gostaria de saber mais sobre os processos seletivos da Integra Soluções.")} className="btn btn-outline !rounded-xl">
+                  Falar no WhatsApp
+                </WhatsAppLink>
+              )}
+            </div>
           </div>
         </div>
       </section>

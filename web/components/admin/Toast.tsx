@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, XCircle } from "lucide-react";
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 type Kind = "success" | "error";
 interface Item {
@@ -15,10 +15,24 @@ export const useToast = () => useContext(Ctx);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Item[]>([]);
+  const timers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+
+  useEffect(() => {
+    const active = timers.current;
+    return () => {
+      active.forEach((t) => clearTimeout(t));
+      active.clear();
+    };
+  }, []);
+
   const toast = useCallback((text: string, kind: Kind = "success") => {
     const id = Date.now() + Math.random();
     setItems((l) => [...l, { id, kind, text }]);
-    setTimeout(() => setItems((l) => l.filter((i) => i.id !== id)), 4500);
+    const t = setTimeout(() => {
+      timers.current.delete(t);
+      setItems((l) => l.filter((i) => i.id !== id));
+    }, 4500);
+    timers.current.add(t);
   }, []);
 
   return (

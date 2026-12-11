@@ -18,13 +18,24 @@ export function CurriculoForm({ jobs }: { jobs: { id: string; title: string }[] 
     setError(null);
     const form = e.currentTarget;
     const data = new FormData(form);
-    const file = data.get("resume");
-    if (!(file instanceof File) || file.size === 0) return setError("Anexe seu currículo em PDF.");
+    const name = String(data.get("name") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    if (!name) return setError("Informe seu nome.");
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setError("Informe um e-mail válido.");
+    data.set("name", name);
+    data.set("email", email);
+    const fileInput = form.elements.namedItem("resume") as HTMLInputElement | null;
+    const file = fileInput?.files?.[0];
+    if (!file || file.size === 0) return setError("Anexe seu currículo em PDF.");
     if (file.size > MAX) return setError("O PDF deve ter no máximo 2 MB.");
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return setError("Envie o currículo em PDF.");
+    data.set("resume", file);
     if (!data.get("consent")) return setError("Aceite a política de privacidade para enviar.");
     data.set("consent", "true");
-    for (const [k, v] of [...data.entries()]) if (typeof v === "string" && !v.trim() && k !== "website") data.delete(k);
+    for (const key of ["phone", "city", "area", "jobId", "message"]) {
+      const v = data.get(key);
+      if (typeof v === "string" && !v.trim()) data.delete(key);
+    }
     setSending(true);
     try {
       const res = await fetch("/api/public/candidates", { method: "POST", body: data });
@@ -49,7 +60,7 @@ export function CurriculoForm({ jobs }: { jobs: { id: string; title: string }[] 
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-4 rounded-card border border-line bg-white p-7 md:grid-cols-2">
+    <form onSubmit={submit} noValidate className="grid gap-4 rounded-card border border-line bg-white p-7 md:grid-cols-2">
       <div>
         <label htmlFor="cv-name" className="mb-1.5 block text-sm font-semibold">Nome *</label>
         <input id="cv-name" name="name" required maxLength={120} autoComplete="name" className="field" />

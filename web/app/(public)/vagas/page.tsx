@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { BuscaVagas } from "@/components/BuscaVagas";
 import { JobCard } from "@/components/JobCard";
 import { CurriculoForm } from "@/components/CurriculoForm";
-import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { getJobs, getSettings } from "@/lib/api";
 import { whatsappUrl } from "@/lib/site";
 
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/vagas" },
 };
 
-const norm = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<{ q?: string; contrato?: string; area?: string }> }) {
   const { q = "", contrato = "", area = "" } = await searchParams;
@@ -29,7 +28,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     <div className="container-page py-16">
       <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl">Vagas abertas</h1>
       <p className="mt-3 max-w-2xl text-lg text-muted">Candidate-se às oportunidades dos nossos processos seletivos.</p>
-      <div className="mt-8"><BuscaVagas initial={{ q, contrato, area }} locations={locations} /></div>
+      <div className="mt-8"><BuscaVagas key={`${q}|${contrato}|${area}`} initial={{ q, contrato, area }} locations={locations} /></div>
       {jobs.length === 0 ? (
         <p className="mt-10 rounded-card bg-surface p-8 text-muted">{all.length ? "Nenhuma vaga encontrada para essa busca. Tente outros termos." : "No momento não há vagas abertas. Envie seu currículo no formulário abaixo e avisaremos quando surgir uma oportunidade."}</p>
       ) : (

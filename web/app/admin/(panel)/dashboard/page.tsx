@@ -7,7 +7,12 @@ import { Empty, Skeleton } from "@/components/admin/ui";
 import { api } from "@/lib/session";
 import { LEAD_STATUS_LABEL, type Dashboard, type LeadStatus } from "@/lib/types";
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+const localIso = (d: Date) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+};
 
 function Card({ label, value }: { label: string; value: string | number }) {
   return (
@@ -28,8 +33,8 @@ function ChartBox({ title, children, empty }: { title: string; children: React.R
 }
 
 export default function DashboardPage() {
-  const [from, setFrom] = useState(iso(new Date(Date.now() - 29 * 86400000)));
-  const [to, setTo] = useState(iso(new Date()));
+  const [from, setFrom] = useState(() => localIso(new Date(Date.now() - 29 * 86400000)));
+  const [to, setTo] = useState(() => localIso(new Date()));
   const { data, isLoading, error } = useQuery({
     queryKey: ["dashboard", from, to],
     queryFn: () => api<Dashboard>(`/api/admin/dashboard?from=${from}&to=${to}`),
@@ -45,8 +50,9 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {error && <p role="alert" className="text-[#b42318]">Não foi possível carregar o dashboard.</p>}
-      {isLoading || !data ? (
+      {error ? (
+        <p role="alert" className="text-[#b42318]">Não foi possível carregar o dashboard.</p>
+      ) : isLoading || !data ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-24" />)}</div>
       ) : (
         <>

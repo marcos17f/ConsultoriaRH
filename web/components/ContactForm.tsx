@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useForm, type Resolver } from "react-hook-form";
 import { track } from "@/lib/analytics";
 import type { LeadForm } from "@/lib/schemas";
+import { isUuid } from "@/lib/site";
 import type { ApiErrorBody } from "@/lib/types";
 import { readTracking } from "./TrackingClient";
 import { WhatsAppLink } from "./WhatsAppLink";
@@ -77,7 +78,7 @@ export function ContactForm({ services, whatsappHref, defaultServiceId }: Props)
           ...values,
           phone: values.phone || undefined,
           company: values.company || undefined,
-          serviceId: values.serviceId || undefined,
+          serviceId: isUuid(values.serviceId) ? values.serviceId : undefined,
           ...readTracking(),
         }),
       });
@@ -87,7 +88,7 @@ export function ContactForm({ services, whatsappHref, defaultServiceId }: Props)
         return;
       }
       const body = (await res.json().catch(() => null)) as ApiErrorBody | null;
-      if (res.status === 400 && body?.fieldErrors.length) {
+      if (res.status === 400 && body?.fieldErrors?.length) {
         body.fieldErrors.forEach((f) => setError(f.field as keyof LeadForm, { message: f.message }));
       } else if (res.status === 429) {
         setServerError("Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.");
@@ -135,7 +136,7 @@ export function ContactForm({ services, whatsappHref, defaultServiceId }: Props)
       </Field>
       <div className="sm:col-span-2">
         <Field id="serviceId" label="Serviço de interesse" error={errors.serviceId?.message}>
-          <select id="serviceId" className="field" {...register("serviceId")}>
+          <select id="serviceId" className="field" {...invalid("serviceId")} {...register("serviceId")}>
             <option value="">Ainda não sei / outro assunto</option>
             {services.map((s) => (
               <option key={s.id} value={s.id}>{s.title}</option>

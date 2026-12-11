@@ -5,11 +5,19 @@ import { useState } from "react";
 
 export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
   const [email, setEmail] = useState("");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    await fetch("/api/auth/forgot-password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) }).catch(() => {});
+    if (sending) return;
+    setSending(true);
+    await fetch("/api/auth/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim() }),
+    }).catch(() => {});
+    setSending(false);
     setSent(true); // sempre a mesma resposta: não revela se o e-mail existe
   }
 
@@ -22,8 +30,10 @@ export default function ForgotPasswordPage() {
         ) : (
           <form onSubmit={submit} className="mt-6">
             <label htmlFor="email" className="mb-1.5 block text-sm font-semibold">E-mail</label>
-            <input id="email" type="email" required className="field" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button type="submit" className="btn btn-primary mt-6 w-full">Enviar link</button>
+            <input id="email" type="email" required maxLength={255} className="field" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <button type="submit" disabled={sending} className="btn btn-primary mt-6 w-full">
+              {sending ? "Enviando…" : "Enviar link"}
+            </button>
           </form>
         )}
         <Link href="/admin/login" className="mt-4 block text-center text-sm font-semibold text-brand-700 underline">Voltar ao login</Link>

@@ -29,7 +29,7 @@ export const serviceSchema = z.object({
   area: z.enum(["RH", "TELEMARKETING", "BACKOFFICE", "MARKETING", "FINANCEIRO"]),
   summary: z.string().trim().min(1, "Informe o resumo").max(400, "Máximo de 400 caracteres"),
   description: z.string().max(20000),
-  benefits: z.array(z.object({ value: z.string().trim().max(200) })),
+  benefits: z.array(z.object({ value: z.string().trim().max(200) })).max(20, "Máximo de 20 benefícios"),
   icon: z.string().max(60).optional(),
   coverImageUrl: z.string().max(500).optional(),
   seoTitle: z.string().max(160).optional(),

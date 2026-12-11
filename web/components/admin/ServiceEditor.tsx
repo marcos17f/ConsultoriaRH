@@ -81,11 +81,14 @@ export function ServiceEditor({ id }: { id?: string }) {
         e.fieldErrors.forEach((f) => setError(f.field as keyof ServiceForm, { message: f.message }));
         if (e.status === 409) setError("slug", { message: e.message });
         toast(e.message, "error");
+      } else {
+        toast("Sem conexão ou erro inesperado ao salvar", "error");
       }
     }
   }
 
   if (id && existing.isLoading) return <Skeleton className="h-96" />;
+  if (id && existing.error) return <p role="alert" className="text-[#b42318]">Não foi possível carregar este serviço.</p>;
   const cover = watch("coverImageUrl");
 
   return (
@@ -141,7 +144,9 @@ export function ServiceEditor({ id }: { id?: string }) {
             </div>
           ))}
         </div>
-        <button type="button" onClick={() => benefits.append({ value: "" })} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-700"><Plus className="size-4" /> Adicionar benefício</button>
+        {benefits.fields.length < 20 && (
+          <button type="button" onClick={() => benefits.append({ value: "" })} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-700"><Plus className="size-4" /> Adicionar benefício</button>
+        )}
       </fieldset>
 
       <div>

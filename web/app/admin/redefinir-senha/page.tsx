@@ -8,18 +8,38 @@ import type { ApiErrorBody } from "@/lib/types";
 function ResetForm() {
   const token = useSearchParams().get("token") ?? "";
   const [password, setPassword] = useState("");
-  const [state, setState] = useState<"idle" | "done" | string>("idle");
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!token) {
+    return (
+      <p role="alert" className="mt-4 text-sm text-[#b42318]">
+        Link de redefinição inválido ou incompleto. <Link href="/admin/esqueci-senha" className="font-semibold text-brand-700 underline">Solicitar novo link</Link>
+      </p>
+    );
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (password.length < 8) return setState("A senha precisa ter pelo menos 8 caracteres.");
-    const res = await fetch("/api/auth/reset-password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, password }) }).catch(() => null);
-    if (res?.ok) return setState("done");
+    if (submitting) return;
+    setError(null);
+    if (password.length < 8 || password.length > 72) {
+      return setError("A senha precisa ter entre 8 e 72 caracteres.");
+    }
+    setSubmitting(true);
+    const res = await fetch("/api/auth/reset-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, password }),
+    }).catch(() => null);
+    setSubmitting(false);
+    if (res?.ok) return setDone(true);
     const body = (await res?.json().catch(() => null)) as ApiErrorBody | null;
-    setState(body?.message ?? "Não foi possível redefinir a senha.");
+    setError(body?.message ?? "Não foi possível redefinir a senha.");
   }
 
-  if (state === "done") {
+  if (done) {
     return (
       <p role="status" className="mt-4 text-muted">
         Senha alterada! <Link href="/admin/login" className="font-semibold text-brand-700 underline">Entrar</Link>
@@ -29,9 +49,20 @@ function ResetForm() {
   return (
     <form onSubmit={submit} className="mt-6">
       <label htmlFor="password" className="mb-1.5 block text-sm font-semibold">Nova senha</label>
-      <input id="password" type="password" autoComplete="new-password" className="field" value={password} onChange={(e) => setPassword(e.target.value)} />
-      {state !== "idle" && <p role="alert" className="mt-2 text-sm text-[#b42318]">{state}</p>}
-      <button type="submit" className="btn btn-primary mt-6 w-full">Salvar nova senha</button>
+      <input
+        id="password"
+        type="password"
+        autoComplete="new-password"
+        minLength={8}
+        maxLength={72}
+        className="field"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+      {error && <p role="alert" className="mt-2 text-sm text-[#b42318]">{error}</p>}
+      <button type="submit" disabled={submitting} className="btn btn-primary mt-6 w-full">
+        {submitting ? "Salvando…" : "Salvar nova senha"}
+      </button>
     </form>
   );
 }

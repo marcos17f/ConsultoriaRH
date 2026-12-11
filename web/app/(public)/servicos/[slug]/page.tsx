@@ -8,7 +8,7 @@ import { ServiceIcon } from "@/components/ServiceIcon";
 import { TrackView } from "@/components/TrackingClient";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { getService, getServices, getSettings } from "@/lib/api";
-import { whatsappUrl } from "@/lib/site";
+import { safeImageUrl, whatsappUrl } from "@/lib/site";
 import { AREA_LABEL } from "@/lib/types";
 
 export const revalidate = 60;
@@ -23,11 +23,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!service) return {};
   const title = service.seoTitle || service.title;
   const description = service.seoDescription || service.summary;
+  const cover = safeImageUrl(service.coverImageUrl);
   return {
     title,
     description,
     alternates: { canonical: `/servicos/${service.slug}` },
-    openGraph: { title, description, images: service.coverImageUrl ? [{ url: service.coverImageUrl }] : undefined },
+    openGraph: { title, description, images: cover ? [{ url: cover }] : undefined },
   };
 }
 
@@ -35,6 +36,7 @@ export default async function ServicePage({ params }: Params) {
   const { slug } = await params;
   const [service, services, s] = await Promise.all([getService(slug), getServices(), getSettings()]);
   if (!service) notFound();
+  const cover = safeImageUrl(service.coverImageUrl);
   const wa = s.whatsapp_number
     ? whatsappUrl(s, `Olá! Tenho interesse em ${service.title}.`)
     : undefined;
@@ -55,13 +57,13 @@ export default async function ServicePage({ params }: Params) {
 
       <div className="container-page grid gap-12 py-12 lg:grid-cols-5">
         <div className="lg:col-span-3">
-          {service.coverImageUrl && (
+          {cover && (
             <Image
-              src={service.coverImageUrl}
+              src={cover}
               alt=""
               width={1200}
               height={630}
-              unoptimized={service.coverImageUrl.startsWith("http://localhost")}
+              unoptimized={cover.startsWith("http://")}
               className="mb-8 aspect-[1200/630] w-full rounded-card object-cover"
               priority
             />

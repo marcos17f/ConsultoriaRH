@@ -1,5 +1,7 @@
 "use client"
 
+import Image from "next/image"
+import Link from "next/link"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import "./dock.css"
 
@@ -40,14 +42,13 @@ export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: 
   const go = () => { setOpen(null); setMob(false) }
 
   return (
-    <div className="dk-wrap">
+    <header className="dk-wrap">
       <div ref={ref} className={`dk${panel ? " dk-open" : ""}${mob ? " dk-mob" : ""}${extra ? " dk-has-extra" : ""}`} style={{ ["--dk-w" as string]: panel ? `${WIDTH[panel.type]}px` : undefined }}>
-        <div className="dk-bar" role="navigation" aria-label="Principal">
+        <nav className="dk-bar" aria-label="Principal">
           {brand && (
-            <a className={`dk-brand${brand.img ? " dk-brand-img" : ""}`} href={brand.href} onClick={go} aria-label={brand.label}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {brand.img ? <img src={brand.img} alt={brand.label} /> : brand.label}
-            </a>
+            <Link className={`dk-brand${brand.img ? " dk-brand-img" : ""}`} href={brand.href} onClick={go} aria-label={brand.label}>
+              {brand.img ? <Image src={brand.img} alt={brand.label} width={1396} height={302} priority /> : brand.label}
+            </Link>
           )}
           {tabs.map((t, i) =>
             t.panel ? (
@@ -62,7 +63,7 @@ export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: 
                 <svg className="dk-chev" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="m2 3.5 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
             ) : (
-              <a key={t.label} className="dk-tab" href={t.href} onClick={go}>{t.label}</a>
+              <Link key={t.label} className="dk-tab" href={t.href ?? "/"} onClick={go}>{t.label}</Link>
             ),
           )}
           <button type="button" className="dk-menubtn" aria-expanded={mob} onClick={() => { setMob(!mob); setOpen(null); setMt(null) }}>
@@ -70,20 +71,24 @@ export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: 
             <svg className="dk-chev" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="m2 3.5 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
           {extra}
-          <a className="dk-cta" href={cta.href} onClick={go} {...(cta.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{cta.label}</a>
-        </div>
+          {cta.external ? (
+            <a className="dk-cta" href={cta.href} onClick={go} target="_blank" rel="noopener noreferrer">{cta.label}</a>
+          ) : (
+            <Link className="dk-cta" href={cta.href} onClick={go}>{cta.label}</Link>
+          )}
+        </nav>
 
-        <div className="dk-body" aria-hidden={!panel}>
+        <div className="dk-body" aria-hidden={!panel} inert={!panel}>
           <div className="dk-inner">
             {panel?.type === "split" && (
               <div key={`s${open}`} className="dk-split dk-in">
                 <ul>
                   {panel.items.map((it, i) => (
-                    <li key={it.title}>
-                      <a className={hover === i ? "on" : ""} href={it.href} onClick={go} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)}>
+                    <li key={it.href + it.title}>
+                      <Link className={hover === i ? "on" : ""} href={it.href} onClick={go} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)}>
                         <span><b>{it.title}</b><small>{it.desc}</small></span>
                         <i aria-hidden="true">→</i>
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -91,8 +96,8 @@ export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: 
                   {panel.items.map((it, i) => (
                     it.img
                       // eslint-disable-next-line @next/next/no-img-element
-                      ? <img key={it.title} src={it.img} alt="" className={hover === i ? "on" : ""} />
-                      : <div key={it.title} className={`dk-ph${hover === i ? " on" : ""}`}><b>{String(i + 1).padStart(2, "0")}</b><span>{it.title}</span></div>
+                      ? <img key={it.href + it.title} src={it.img} alt="" className={hover === i ? "on" : ""} />
+                      : <div key={it.href + it.title} className={`dk-ph${hover === i ? " on" : ""}`}><b>{String(i + 1).padStart(2, "0")}</b><span>{it.title}</span></div>
                   ))}
                   <em className="dk-arrow" aria-hidden="true">↗</em>
                   <span className="dk-count">{String(hover + 1).padStart(2, "0")} / {String(panel.items.length).padStart(2, "0")}</span>
@@ -103,30 +108,30 @@ export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: 
             {panel?.type === "cards" && (
               <div key={`c${open}`} className="dk-cards dk-in">
                 {panel.items.map((it) => (
-                  <a key={it.title} href={it.href} onClick={go} style={it.img ? { backgroundImage: `url(${it.img})` } : undefined}>
+                  <Link key={it.href + it.title} href={it.href} onClick={go} style={it.img ? { backgroundImage: `url(${it.img})` } : undefined}>
                     <em className="dk-arrow" aria-hidden="true">↗</em>
                     <span><b>{it.title}</b><small>{it.desc}</small></span>
-                  </a>
+                  </Link>
                 ))}
               </div>
             )}
 
             {panel?.type === "entries" && (
               <div key={`e${open}`} className="dk-entries dk-in">
-                <header><span>{panel.label}</span><a href={panel.allHref} onClick={go}>{panel.allLabel} ↗</a></header>
+                <header><span>{panel.label}</span><Link href={panel.allHref} onClick={go}>{panel.allLabel} ↗</Link></header>
                 {panel.items.map((it) => (
-                  <a key={it.title} href={it.href} onClick={go}>
+                  <Link key={it.href + it.title} href={it.href} onClick={go}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {it.img ? <img src={it.img} alt="" /> : <u className="dk-ph-s" aria-hidden="true" />}
                     <span><b>{it.title}</b><small>{it.desc}</small></span>
                     <i aria-hidden="true">↗</i>
-                  </a>
+                  </Link>
                 ))}
               </div>
             )}
           </div>
         </div>
-        <div className="dk-mbody">
+        <div className="dk-mbody" aria-hidden={!mob} inert={!mob}>
           <div className="dk-minner">
             {tabs.map((t, i) =>
               t.panel ? (
@@ -135,26 +140,26 @@ export default function DockNav({ brand, tabs, cta, extra }: { brand?: { label: 
                     {t.label}
                     <svg className="dk-chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m2 3.5 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   </button>
-                  <div className={`dk-msub${mt === i ? " on" : ""}`}>
+                  <div className={`dk-msub${mt === i ? " on" : ""}`} aria-hidden={mt !== i} inert={mt !== i}>
                     <div>
                       {t.panel.items.map((it) => (
-                        <a key={it.title} className="dk-mitem" href={it.href} onClick={go}>
+                        <Link key={it.href + it.title} className="dk-mitem" href={it.href} onClick={go}>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           {it.img ? <img src={it.img} alt="" loading="lazy" /> : <u className="dk-ph-s" aria-hidden="true" />}
                           <span><b>{it.title}</b><small>{it.desc}</small></span>
                           <i aria-hidden="true">↗</i>
-                        </a>
+                        </Link>
                       ))}
                     </div>
                   </div>
                 </div>
               ) : (
-                <a key={t.label} className="dk-mrow" href={t.href} onClick={go}>{t.label}<i aria-hidden="true">↗</i></a>
+                <Link key={t.label} className="dk-mrow" href={t.href ?? "/"} onClick={go}>{t.label}<i aria-hidden="true">↗</i></Link>
               ),
             )}
           </div>
         </div>
       </div>
-    </div>
+    </header>
   )
 }

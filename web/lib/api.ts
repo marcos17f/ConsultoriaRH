@@ -3,37 +3,49 @@ import { ABOUT_HISTORY, ABOUT_VALUES, HOME_ABOUT } from "./about";
 import { type Job, type Service, type Settings, type Testimonial, SETTING_KEYS } from "./types";
 
 // Leitura pública no servidor (ISR de 60 s). Se a API estiver fora do ar, devolve fallback
-// seguro em vez de quebrar o build; a página se atualiza sozinha quando a API voltar.
+// seguro em vez de quebrar o build; HTTP 404 real nunca é mascarado por fallback estático.
 const base = process.env.API_BASE_URL ?? "http://localhost:8080";
 
-async function get<T>(path: string): Promise<T | null> {
+type FetchResult<T> = { ok: true; data: T } | { ok: false; status: number };
+
+async function get<T>(path: string): Promise<FetchResult<T>> {
   try {
-    const res = await fetch(base + path, { next: { revalidate: 60 } });
-    return res.ok ? ((await res.json()) as T) : null;
+    const res = await fetch(base + path, {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (res.ok) return { ok: true, data: (await res.json()) as T };
+    return { ok: false, status: res.status };
   } catch {
-    return null;
+    return { ok: false, status: 0 };
   }
 }
 
 export async function getServices(): Promise<Service[]> {
-  return (await get<Service[]>("/api/public/services")) ?? DEFAULT_SERVICES;
+  const res = await get<Service[]>("/api/public/services");
+  return res.ok ? res.data : DEFAULT_SERVICES;
 }
 
 export async function getService(slug: string): Promise<Service | null> {
-  const found = await get<Service>(`/api/public/services/${encodeURIComponent(slug)}`);
-  return found ?? DEFAULT_SERVICES.find((s) => s.slug === slug) ?? null;
+  const res = await get<Service>(`/api/public/services/${encodeURIComponent(slug)}`);
+  if (res.ok) return res.data;
+  if (res.status === 404) return null; // serviço despublicado ou inexistente na API real
+  return DEFAULT_SERVICES.find((s) => s.slug === slug) ?? null;
 }
 
 export async function getJobs(): Promise<Job[]> {
-  return (await get<Job[]>("/api/public/jobs")) ?? [];
+  const res = await get<Job[]>("/api/public/jobs");
+  return res.ok ? res.data : [];
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {
-  return (await get<Testimonial[]>("/api/public/testimonials")) ?? [];
+  const res = await get<Testimonial[]>("/api/public/testimonials");
+  return res.ok ? res.data : [];
 }
 
 export async function getSettings(): Promise<Settings> {
-  const data = (await get<Partial<Settings>>("/api/public/settings")) ?? {};
+  const res = await get<Partial<Settings>>("/api/public/settings");
+  const data = res.ok ? res.data : {};
   const out = {} as Settings;
   for (const k of SETTING_KEYS) out[k] = data[k] ?? "";
   if (!out.about_history) out.about_history = ABOUT_HISTORY;

@@ -21,9 +21,10 @@ export default function LeadsPage() {
   const [page, setPage] = useState(0);
   const [sort, setSort] = useState({ field: "createdAt", dir: "desc" });
   const q = useDeferredValue(filters.q);
+  const source = useDeferredValue(filters.source);
 
   const params = new URLSearchParams({ page: String(page), size: String(SIZE), sort: `${sort.field},${sort.dir}` });
-  for (const [k, v] of Object.entries({ ...filters, q })) if (v) params.set(k, v);
+  for (const [k, v] of Object.entries({ ...filters, q, source })) if (v) params.set(k, v);
 
   const leads = useQuery({ queryKey: ["leads", params.toString()], queryFn: () => api<Page<LeadRow>>(`/api/admin/leads?${params}`) });
   const services = useQuery({ queryKey: ["services"], queryFn: () => api<Service[]>("/api/admin/services") });
@@ -53,11 +54,12 @@ export default function LeadsPage() {
       p.delete("size");
       p.delete("sort");
       const blob = await (await apiRaw(`/api/admin/leads/export?${p}`)).blob();
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = "leads.csv";
       a.click();
-      URL.revokeObjectURL(a.href);
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch {
       toast("Não foi possível exportar", "error");
     }
